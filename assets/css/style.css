@@ -1515,3 +1515,8 @@ button.g-label[aria-expanded="true"] .g-name > .ico { transform: rotate(90deg); 
   .g-label b { font-size: 12.5px; }
   .g-lot .g-label { padding-left: 24px; }
 }
+
+/* logo Thomas & Piron (en haut à gauche) */
+.brand__av--logo { border-radius: 9px; box-shadow: none; background: #E43017; }
+.brand__av--logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.mtop .brand__av--logo { border-radius: 8px; }

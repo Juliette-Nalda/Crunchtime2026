@@ -128,8 +128,12 @@
   }
 
   function staticShell() {
-    $('#brand-av').innerHTML = M('neutre', { bg: true });
-    $('#mtop-av').innerHTML = M('neutre', { bg: true });
+    // logo Thomas & Piron en haut à gauche (barre latérale et en-tête mobile)
+    const logo = '<img src="LOGO_TP_-_Neutre-SansBaseline_-_logo_thomas_piron.png" alt="Thomas & Piron">';
+    $('#brand-av').innerHTML = logo;
+    $('#mtop-av').innerHTML = logo;
+    $('#brand-av').classList.add('brand__av--logo');
+    $('#mtop-av').classList.add('brand__av--logo');
     $('#chip-scan').innerHTML = `Scan drone du ${D.today.scanDay} analysé`;
     $('#chip-date').innerHTML = `${I('clock')} ${D.today.date}`;
     $('#bell').innerHTML = `${I('bell')}<span class="badge">1</span>`;
