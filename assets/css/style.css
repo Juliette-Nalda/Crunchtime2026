@@ -1034,10 +1034,7 @@ table.mini th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
 
 /* =========================================================
    Veille des prix des matériaux
-   Séries : option durable = bleu #2a78d6, alternative = orange #eb6834
-   (paire validée : CVD ΔE et contraste OK sur fond blanc)
    ========================================================= */
-.prix-root, #v-prix { --series-1: #2a78d6; --series-2: #eb6834; }
 .risk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 10px 3px 7px; border-radius: 999px; white-space: nowrap; }
 .risk .ico { width: 14px; height: 14px; }
 .risk--bad { background: #FCE4DE; color: #9A2410; }
@@ -1057,41 +1054,7 @@ table.mini th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
 .prix-insight { display: flex; gap: 14px; align-items: center; padding: 16px 20px; border-radius: 14px; background: var(--forest); color: #fff; }
 .prix-insight > .ico { width: 24px; height: 24px; color: #FF8A70; flex: none; }
 .prix-insight p { flex: 1; font-size: 15px; }
-.prix-detail { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
 
-.pchart { position: relative; }
-.pchart svg { width: 100%; height: auto; display: block; overflow: visible; }
-.pchart__legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
-.pchart__legend span { display: inline-flex; align-items: center; gap: 6px; }
-.pchart__legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
-.pchart__legend i.s1 { background: var(--series-1); }
-.pchart__legend i.s2 { background: var(--series-2); }
-.pchart__legend i.ref { background: repeating-linear-gradient(90deg, var(--ink-3) 0 4px, transparent 4px 7px); }
-.pchart .grid { stroke: #ECECE8; stroke-width: 1; }
-.pchart .ax { fill: var(--ink-3); font-size: 11px; font-family: var(--sans); }
-.pchart .refline { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.pchart .reflabel { fill: var(--ink-2); font-size: 11.5px; font-weight: 600; font-family: var(--sans); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
-.pchart .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.pchart .ln.s1 { stroke: var(--series-1); }
-.pchart .ln.s2 { stroke: var(--series-2); }
-.pchart .end, .pchart .hdot { stroke: #fff; stroke-width: 2; }
-.pchart .end.s1, .pchart .hdot.s1 { fill: var(--series-1); }
-.pchart .end.s2, .pchart .hdot.s2 { fill: var(--series-2); }
-.pchart .dl { font-family: var(--sans); }
-.pchart .dl__v { fill: var(--ink); font-size: 12.5px; font-weight: 700; }
-.pchart .dl__n { fill: var(--ink-3); font-size: 11px; }
-.pchart .cross { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
-.pchart .hit { cursor: crosshair; }
-.pchart__tip { position: absolute; z-index: 3; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; font-size: 12px; box-shadow: var(--shadow-lg); pointer-events: none; display: grid; gap: 3px; min-width: 190px; }
-.pchart__tip span { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
-.pchart__tip em { font-style: normal; font-weight: 700; color: var(--ink); margin-left: auto; }
-.pchart__tip i { width: 10px; height: 3px; border-radius: 2px; }
-.pchart__tip i.s1 { background: var(--series-1); }
-.pchart__tip i.s2 { background: var(--series-2); }
-.pchart__tip .gap { color: var(--ink-3); }
-.pdata { margin-top: 12px; font-size: 13px; }
-.pdata summary { cursor: pointer; color: #B0250F; font-weight: 600; }
-.pdata table { margin-top: 8px; }
 
 .prix-ana { padding: 18px 20px; display: grid; gap: 14px; }
 .prix-ana__h { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -1106,7 +1069,6 @@ table.mini th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
 .prix-ana__act { display: flex; gap: 8px; flex-wrap: wrap; }
 
 @media (max-width: 1280px) {
-  .prix-detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .prix-insight { flex-direction: column; align-items: flex-start; }
@@ -1271,7 +1233,8 @@ table.mini th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
   .scan { border-radius: 10px; }
   .scan-card .legend { font-size: 11px; gap: 4px 10px; }
   .scan-controls { padding: 0 6px; }
-  .matrix th:nth-child(n+2):nth-child(-n+7), .matrix td:nth-child(n+2):nth-child(-n+7) { display: none; }
+  .matrix:not(.prix-table) th:nth-child(n+2):nth-child(-n+7), .matrix:not(.prix-table) td:nth-child(n+2):nth-child(-n+7) { display: none; }
+  .prix-table td, .prix-table th { padding: 10px 5px; }
   .matrix:not(.prix-table) td.tot { width: 40%; }
   .matrix .tot .bar { margin-top: 5px; height: 5px; }
   .matrix td { padding: 10px 6px; }
@@ -1301,11 +1264,6 @@ table.mini th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
   .prix-ana { padding: 16px; }
   .prix-ana__nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .prix-ana__nums b { font-size: 16px; }
-  .pchart .ax { font-size: 10px; }
-  .pchart .dl__v { font-size: 11.5px; }
-  .pchart .dl__n { font-size: 10px; }
-  .pchart .reflabel { font-size: 10.5px; }
-  .pchart__legend { font-size: 12px; }
 
   /* --- Passeport & engagements --- */
   .seg__b { gap: 6px; }
@@ -1340,4 +1298,39 @@ table.mini th { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
   .kpis > .kpi--weather { flex-basis: 300px; }
   .kpi__ico { width: 38px; height: 38px; }
   .kpi__v { font-size: 22px; }
+}
+@media (max-width: 760px) {
+  .kpis { align-items: stretch; }
+  .kpis > .kpi--weather { flex-basis: 330px; }
+  .kpi--weather .weather { gap: 2px 10px; }
+  .kpi--weather .weather__big .ico { width: 28px; height: 28px; }
+  .kpi--weather .weather__big b { font-size: 24px; }
+  .kpi--weather .weather__meta { font-size: 11.5px; gap: 2px 10px; }
+  .kpi--weather .weather__meta span:last-child { display: none; }
+}
+
+/* ---------- Prix : carte d'analyse du matériau sélectionné (pleine largeur) ---------- */
+.prix-ana { padding: 20px 24px; gap: 18px; }
+.prix-ana__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; }
+.prix-ana__top h2 { font-size: 21px; margin-top: 4px; }
+.prix-ana__nums { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.prix-ana__nums div { padding: 12px 14px; }
+.prix-ana__nums b { font-size: 22px; }
+.prix-ana__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 28px; align-items: start; }
+.prix-ana__col { display: grid; gap: 14px; }
+.prix-ana .jr-src { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 1080px) {
+  .prix-ana__cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .prix-ana { padding: 16px; gap: 14px; }
+  .prix-ana__top h2 { font-size: 18px; }
+  .prix-ana__nums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .prix-ana__nums b { font-size: 17px; }
+  .prix-ana__act .btn { flex: 1; }
+}
+@media (max-width: 760px) {
+  .prix-table th:nth-child(3), .prix-table td:nth-child(3) { display: none; }
+  .prix-table .risk { padding: 3px 8px 3px 6px; font-size: 11.5px; }
+  .prix-table td:first-child { width: 52%; }
 }

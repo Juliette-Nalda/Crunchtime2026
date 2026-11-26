@@ -47,7 +47,6 @@
   const isClient = () => role() && role().g === 'client';
   const hi = r => r.hi || r.who.split(' ')[0];
   const tick = () => { S.clock += 1; const h = Math.floor(S.clock / 60), m = S.clock % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; };
-  const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
   const zone = id => D.buildings.find(x => x.id === id) || D.espaces.find(x => x.id === id);
 
   // ------------------------------------------------------------------
@@ -1027,82 +1026,6 @@
     return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="currentColor"/></svg>`;
   }
 
-  function priceChart(m) {
-    const P = D.prices;
-    const sm = isMobile();
-    const W = sm ? 360 : 640, H = sm ? 250 : 290, L = sm ? 40 : 52, R = sm ? 92 : 150, T = 16, B = 30;
-    const every = sm ? 3 : 2;
-    const series = [{ key: 'durable', label: m.durable.label, s: m.durable.s, cls: 's1' }];
-    if (m.alt) series.push({ key: 'alt', label: m.alt.label, s: m.alt.s, cls: 's2' });
-    const all = series.flatMap(x => x.s).concat([m.budget]);
-    let lo = Math.min(...all), hi = Math.max(...all);
-    const pad = (hi - lo) * .12 || hi * .1; lo = Math.max(0, lo - pad); hi += pad;
-    const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4)));
-    const tick = [1, 2, 2.5, 5, 10].map(f => f * step).find(t => (hi - lo) / t <= 5);
-    lo = Math.floor(lo / tick) * tick; hi = Math.ceil(hi / tick) * tick;
-    const x = i => L + i / (P.months.length - 1) * (W - L - R);
-    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-    const ticks = []; for (let t = lo; t <= hi + 1e-9; t += tick) ticks.push(t);
-    const path = s => s.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-    // étiquettes directes en fin de courbe, écartées si elles se chevauchent
-    const ends = series.map(se => ({ se, yy: y(se.s[se.s.length - 1]) }));
-    if (ends.length === 2 && Math.abs(ends[0].yy - ends[1].yy) < 30) {
-      const mid = (ends[0].yy + ends[1].yy) / 2, up = ends[0].yy < ends[1].yy ? 0 : 1;
-      ends[up].yy = mid - 15; ends[1 - up].yy = mid + 15;
-    }
-    const by = y(m.budget);
-    return `
-      <div class="pchart" data-lo="${lo}" data-hi="${hi}" data-l="${L}" data-r="${R}">
-        ${series.length > 1 ? `<div class="pchart__legend">${series.map(se => `<span><i class="${se.cls}"></i>${se.label}</span>`).join('')}<span><i class="ref"></i>Prix retenu au budget</span></div>` : `<div class="pchart__legend"><span><i class="ref"></i>Prix retenu au budget</span></div>`}
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution du prix : ${m.nom}, de ${m.durable.s[0]} à ${m.now} ${m.unit} en 12 mois">
-          ${ticks.map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${num(t)}</text>`).join('')}
-          ${P.months.map((mo, i) => i % every === 0 ? `<text class="ax" x="${x(i)}" y="${H - 8}" text-anchor="middle">${mo}</text>` : '').join('')}
-          <line class="refline" x1="${L}" x2="${W - R}" y1="${by}" y2="${by}"/>
-          <text class="reflabel" x="${W - R - 6}" y="${by - 6}" text-anchor="end">Budget : ${num(m.budget)} ${m.unit}</text>
-          ${series.map(se => `<path class="ln ${se.cls}" d="${path(se.s)}"/>`).join('')}
-          ${series.map(se => { const i = se.s.length - 1; return `<circle class="end ${se.cls}" cx="${x(i)}" cy="${y(se.s[i])}" r="4.5"/>`; }).join('')}
-          ${ends.map(({ se, yy }) => `<text class="dl" x="${x(P.months.length - 1) + 10}" y="${yy + 4}"><tspan class="dl__v">${num(se.s[se.s.length - 1])} ${m.unit}</tspan><tspan class="dl__n" x="${x(P.months.length - 1) + 10}" dy="14">${se.key === 'durable' ? 'option durable' : 'alternative'}</tspan></text>`).join('')}
-          <g class="hover" visibility="hidden"><line class="cross" y1="${T}" y2="${H - B}"/>${series.map(se => `<circle class="hdot ${se.cls}" r="5"/>`).join('')}</g>
-          <rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>
-        </svg>
-        <div class="pchart__tip" hidden></div>
-      </div>`;
-  }
-
-  function bindChart(m) {
-    const P = D.prices;
-    const root = $('.pchart');
-    const svg = $('svg', root), tip = $('.pchart__tip', root), g = $('.hover', svg);
-    const vb = svg.viewBox.baseVal;
-    const L = +root.dataset.l, R = +root.dataset.r, T = 16, B = 30, W = vb.width, H = vb.height;
-    const series = [m.durable.s].concat(m.alt ? [m.alt.s] : []);
-    const lo = +root.dataset.lo, hi = +root.dataset.hi;
-    const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-    const x = i => L + i / (P.months.length - 1) * (W - L - R);
-    const hit = $('.hit', svg);
-    const move = e => {
-      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-      const i = Math.max(0, Math.min(P.months.length - 1, Math.round((p.x - L) / (W - L - R) * (P.months.length - 1))));
-      g.setAttribute('visibility', 'visible');
-      $('.cross', g).setAttribute('x1', x(i)); $('.cross', g).setAttribute('x2', x(i));
-      $$('.hdot', g).forEach((c, k) => { c.setAttribute('cx', x(i)); c.setAttribute('cy', y(series[k][i])); });
-      const d = m.durable.s[i];
-      tip.innerHTML = `<b>${P.months[i]}</b>
-        <span><i class="s1"></i>Option durable <em>${num(d)} ${m.unit}</em></span>
-        ${m.alt ? `<span><i class="s2"></i>Alternative <em>${num(m.alt.s[i])} ${m.unit}</em></span><span class="gap">Écart : ${num(+(d - m.alt.s[i]).toFixed(1))} ${m.unit}</span>` : ''}
-        <span class="gap">Vs budget : ${d >= m.budget ? '+' : '−'}${num(Math.abs(+(d - m.budget).toFixed(1)))} ${m.unit}</span>`;
-      const rc = root.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-      const px = (x(i) / W) * sr.width + (sr.left - rc.left);
-      tip.style.left = Math.min(px + 14, rc.width - 210) + 'px';
-      tip.style.top = ((y(d) / H) * sr.height + (sr.top - rc.top) - 20) + 'px';
-      tip.hidden = false;
-    };
-    hit.addEventListener('pointermove', move);
-    hit.addEventListener('pointerdown', move); // au doigt : un appui affiche la valeur
-    hit.addEventListener('pointerleave', () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; });
-  }
-
   function renderPrix() {
     const P = D.prices;
     const m = P.materials.find(x => x.k === S.mat) || P.materials[0];
@@ -1125,7 +1048,7 @@
       <div class="prix-insight">${I('sparkle')}<p><b>Les baisses couvrent ${P.couverture} % des hausses.</b> Plutôt que de choisir des alternatives moins chères, Génie propose de réserver ces économies dans une provision « engagements durables ». Le reste (${eur(P.hausses - P.baisses)}) est à arbitrer au comité de jeudi.</p><button class="btn btn--primary btn--sm" data-go="taches">Voir la tâche</button></div>
 
       <div class="card">
-        <div class="card__h"><h2>Veille des prix</h2><span class="sub">septembre 2026 → septembre 2027 · mis à jour ${P.updated} · cliquez sur une ligne</span></div>
+        <div class="card__h"><h2>Veille des prix</h2><span class="sub">septembre 2026 → septembre 2027 · mis à jour ${P.updated} · cliquez sur une ligne pour voir l’analyse</span></div>
         <div class="card__b matrix-wrap">
           <table class="matrix prix-table">
             <thead><tr><th>Matériau</th><th>Engagement</th><th>12 mois</th><th>Prix actuel</th><th>Budget</th><th>Variation</th><th>Impact budget</th><th>Risque</th></tr></thead>
@@ -1145,42 +1068,39 @@
         </div>
       </div>
 
-      <div class="prix-detail">
-        <div class="card">
-          <div class="card__h"><h2>${m.nom} : option durable ou alternative ?</h2><span class="sub">prix unitaire en ${m.unit}</span></div>
-          <div class="card__b">
-            ${priceChart(m)}
-            <details class="pdata"><summary>Voir les données</summary>
-              <table class="docs"><thead><tr><th>Mois</th><th>Option durable</th>${m.alt ? '<th>Alternative</th><th>Écart</th>' : ''}</tr></thead>
-              <tbody>${P.months.map((mo, i) => `<tr><td>${mo}</td><td>${num(m.durable.s[i])} ${m.unit}</td>${m.alt ? `<td>${num(m.alt.s[i])} ${m.unit}</td><td>${num(+(m.durable.s[i] - m.alt.s[i]).toFixed(1))} ${m.unit}</td>` : ''}</tr>`).join('')}</tbody></table>
-            </details>
-          </div>
-        </div>
-        <div class="card prix-ana">
+      <div class="card prix-ana">
+        <div class="prix-ana__top">
+          <div><span class="eyebrow">Matériau sélectionné</span><h2>${m.nom} : option durable ou alternative ?</h2></div>
           <div class="prix-ana__h">${riskChip(m.risk)}${engChip(m.eng, true)}</div>
-          <div class="prix-ana__nums">
-            <div><b>${m.var12 > 0 ? '+' : ''}${m.var12} %</b><span>en 12 mois</span></div>
-            <div><b>${eur(m.impact)}</b><span>vs budget, sur ${num(m.qty)} ${m.qtyUnit.split(' ')[0]}</span></div>
-            ${m.alt ? `<div><b>${num(m.gapAlt)} ${m.unit}</b><span>d’écart avec l’alternative</span></div>` : ''}
-          </div>
-          <section><span class="eyebrow">Ce que ça menace</span><p>${m.menace}</p></section>
-          <section class="prix-alt"><span class="eyebrow">Alternative moins chère</span>
-            ${m.alt ? `<p><b>${m.alt.label}</b> <span class="spill spill--bad">Non conforme</span></p><p class="muted">${m.alt.why}</p>` : `<p class="muted">${m.altNote}</p>`}
-          </section>
-          <section class="obs__action prix-prop">${M(m.risk === 'faible' ? 'content' : 'concentre', { bg: true })}<div><b>Ce que Génie propose</b><ul>${m.propose.map(p => `<li>${p}</li>`).join('')}</ul></div></section>
-          <div class="prix-ana__act">
-            ${m.risk !== 'faible' ? `<button class="btn btn--primary btn--sm" id="prix-task">${I('tasks')} Créer la tâche d’achat</button>` : ''}
-            <button class="btn btn--ghost btn--sm" id="prix-ask">${I('chat')} Demander à Génie</button>
-          </div>
-          <span class="jr-src">Source : ${P.source}</span>
         </div>
+        <div class="prix-ana__nums">
+          <div><b>${num(m.now)} ${m.unit}</b><span>prix actuel · budget ${num(m.budget)}</span></div>
+          <div><b class="var--${m.var12 >= P.threshold ? 'up' : m.var12 < 0 ? 'down' : 'flat'}">${m.var12 > 0 ? '+' : ''}${m.var12} %</b><span>en 12 mois</span></div>
+          <div><b class="${m.impact > 0 ? 'imp-up' : 'imp-down'}">${eur(m.impact)}</b><span>vs budget, sur ${num(m.qty)} ${m.qtyUnit.split(' ')[0]}</span></div>
+          ${m.alt ? `<div><b>${num(m.gapAlt)} ${m.unit}</b><span>d’écart avec l’alternative</span></div>` : ''}
+        </div>
+        <div class="prix-ana__cols">
+          <div class="prix-ana__col">
+            <section><span class="eyebrow">Ce que ça menace</span><p>${m.menace}</p></section>
+            <section class="prix-alt"><span class="eyebrow">Alternative moins chère</span>
+              ${m.alt ? `<p><b>${m.alt.label}</b> · ${num(m.alt.s[m.alt.s.length - 1])} ${m.unit} <span class="spill spill--bad">Non conforme</span></p><p class="muted">${m.alt.why}</p>` : `<p class="muted">${m.altNote}</p>`}
+            </section>
+          </div>
+          <div class="prix-ana__col">
+            <section class="obs__action prix-prop">${M(m.risk === 'faible' ? 'content' : 'concentre', { bg: true })}<div><b>Ce que Génie propose</b><ul>${m.propose.map(p => `<li>${p}</li>`).join('')}</ul></div></section>
+            <div class="prix-ana__act">
+              ${m.risk !== 'faible' ? `<button class="btn btn--primary btn--sm" id="prix-task">${I('tasks')} Créer la tâche d’achat</button>` : ''}
+              <button class="btn btn--ghost btn--sm" id="prix-ask">${I('chat')} Demander à Génie</button>
+            </div>
+          </div>
+        </div>
+        <span class="jr-src">Source : ${P.source}</span>
       </div>`;
 
     $$('.prix-table tbody tr').forEach(tr => tr.onclick = () => { S.mat = tr.dataset.mat; renderPrix(); });
     $$('[data-go]', $('#v-prix')).forEach(b => b.onclick = () => go(b.dataset.go));
     if ($('#prix-task')) $('#prix-task').onclick = () => toast(`Tâche créée pour l’acheteuse : sécuriser le prix « ${m.nom} ». Démo.`, 'content');
     $('#prix-ask').onclick = () => { go('chat'); setTimeout(() => ask(D.answers.prixMat.q), 150); };
-    bindChart(m);
   }
 
   // ------------------------------------------------------------------
