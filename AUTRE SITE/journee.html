@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Génie — Ma journée</title>
+<link rel="icon" href="assets/genie-avatar.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F5F5F3}
+a{color:#1A1A1A}a:hover{color:#000}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 1300px; display: flex; flex-wrap: wrap; background: #F5F5F3">
+  <nav style="flex: 1 1 240px; max-width: 280px; background: #1A1A1A; color: #FFFFFF; padding: 28px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 6px">
+      <img src="assets/genie-avatar.svg" alt="" style="width: 48px; height: 48px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Génie</span><span style="font-size: 12px; color: #B8B8B2">Thomas &amp; Piron Bâtiment</span></div>
+    </div>
+    <div style="padding: 12px 14px; border-radius: 10px; background: #2A2A28; font-size: 13px; line-height: 1.4; color: #B8B8B2">Projet<br><span style="font-size: 15px; font-weight: 600; color: #FFFFFF">Quartier du Génie · Jambes</span></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      
+      <a href="journee.html" style="padding: 12px 14px; border-radius: 8px; background: #D02A12; color: #FFFFFF; font-weight: 600; text-decoration: none">Ma journée</a>
+      <a href="drone.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Scan drone</a>
+      <a href="genie.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Demander à Génie</a>
+      <a href="engagements.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Engagements et mémoire</a>
+      <a href="#" style="padding: 12px 14px; border-radius: 8px; color: #B8B8B2; text-decoration: none">Documents</a>
+      <a href="#" style="padding: 12px 14px; border-radius: 8px; color: #B8B8B2; text-decoration: none">Équipe</a>
+    </div>
+    <a href="index.html" style="margin-top: auto; padding: 12px 14px; font-size: 14px; color: #B8B8B2; text-decoration: none">Se déconnecter</a>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #5E5E5A">Lundi 13 septembre 2027 · scénario de démonstration</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600">Bonjour {{role.prenom}}</h1>
+        <span style="font-size: 15px; color: #5E5E5A">{{role.nom}} · absent depuis vendredi</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12px; font-weight: 600; color: #5E5E5A; text-transform: uppercase; letter-spacing: 0.6px">Voir en tant que (démo)</span>
+        <div style="display: flex; gap: 4px; padding: 4px; background: #E8E8E4; border-radius: 10px; flex-wrap: wrap">
+          <sc-for list="{{roles}}" as="r" hint-placeholder-count="4">
+            <button type="button" onClick="{{r.pick}}" style="{{r.style}}">{{r.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <section style="display: flex; gap: 18px; align-items: flex-start; padding: 22px 24px; border-radius: 16px; background: #1A1A1A; color: #FFFFFF; flex-wrap: wrap">
+      <img src="assets/genie-avatar.svg" alt="" style="width: 64px; height: 64px; flex: none">
+      <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+        <span style="font-size: 13px; font-weight: 600; color: #FF8A70; text-transform: uppercase; letter-spacing: 0.6px">Génie a adapté votre semaine · météo</span>
+        <p style="margin: 0; font-size: 17px; line-height: 1.55">Forte pluie annoncée mercredi (25 mm). Le coulage de la dalle des maisons de la rue Villana est avancé à <strong>mardi 7 h</strong> et les travaux intérieurs des lofts passent à mercredi. La centrale à béton, les 2 sous-traitants concernés et les équipes ont un créneau réservé en attente de validation.</p>
+        <sc-if value="{{valide}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 15px; font-weight: 600; color: #8FE0A0">✓ Planning validé : tout le monde a été prévenu.</span>
+        </sc-if>
+        <sc-if value="{{aValider}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <button type="button" onClick="{{valider}}" style="min-height: 44px; padding: 10px 18px; border: 0; border-radius: 10px; background: #D02A12; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Valider le nouveau planning</button>
+            <a href="genie.html" style="min-height: 44px; box-sizing: border-box; padding: 11px 18px; border-radius: 10px; border: 1px solid #5A5A56; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">Pourquoi ce choix ?</a>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: stretch">
+      <section style="flex: 2 1 460px; min-width: 0; padding: 22px 24px; border-radius: 16px; background: #FFF1EC; border: 1px solid #F6CFC3; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; color: #9A2410; text-transform: uppercase; letter-spacing: 0.6px">À savoir avant d'agir · {{role.engagement}}</span>
+        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #2A2A28">{{role.rappel}}</p>
+        <span style="font-size: 13px; color: #5E5E5A">Source : {{role.source}}</span>
+      </section>
+      <a href="drone.html" style="flex: 1 1 280px; min-width: 0; padding: 22px 24px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E4E4E0; display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: #1A1A1A">
+        <span style="font-size: 13px; font-weight: 600; color: #5E5E5A; text-transform: uppercase; letter-spacing: 0.6px">Scan drone · samedi 11/09</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 36px; font-weight: 600">34 % <span style="font-size: 16px; font-weight: 500; color: #22612C">+2 pts</span></span>
+        <span style="font-size: 14px; line-height: 1.5; color: #3D3D39">d'avancement global · 3 écarts détectés · 5 engagements sur 6 vérifiés</span>
+        <span style="font-size: 14px; font-weight: 600; color: #B0250F">Voir le scan →</span>
+      </a>
+    </div>
+
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+      <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Pendant votre absence</h2>
+          <span style="font-size: 14px; color: #5E5E5A">{{role.nb}} changements pour vous</span>
+        </div>
+        <sc-for list="{{role.changements}}" as="c" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: #FAFAF8; border: 1px solid #EDEDE9">
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+              <span style="{{c.tagStyle}}">{{c.tag}}</span>
+              <span style="font-size: 13px; color: #5E5E5A">{{c.quand}}</span>
+            </div>
+            <span style="font-size: 16px; font-weight: 600; line-height: 1.4">{{c.titre}}</span>
+            <span style="font-size: 14px; line-height: 1.5; color: #4A4A46">{{c.impact}}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Votre planning du jour</h2>
+          <span style="font-size: 14px; color: #5E5E5A">{{faites}} / {{total}} faites</span>
+        </div>
+        <sc-for list="{{taches}}" as="t" hint-placeholder-count="4">
+          <div style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #EDEDE9">
+            <span style="flex: none; width: 50px; font-size: 15px; font-weight: 600; padding-top: 2px">{{t.heure}}</span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+              <span style="{{t.titreStyle}}">{{t.titre}}</span>
+              <span style="font-size: 13px; line-height: 1.5; color: #5E5E5A">{{t.detail}}</span>
+              <sc-if value="{{t.astuce}}" hint-placeholder-val="{{ false }}">
+                <span style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: #3D3D39; background: #FFF1EC; padding: 8px 10px; border-radius: 8px"><img src="assets/genie-avatar.svg" alt="" style="width: 20px; height: 20px; flex: none">{{t.astuce}}</span>
+              </sc-if>
+            </div>
+            <button type="button" onClick="{{t.toggle}}" aria-label="Marquer comme fait" style="{{t.checkStyle}}">{{t.check}}</button>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</template>
+<script src="assets/mini-runtime.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { role: 'architecte', done: {}, valide: false }; }
+  renderVals() {
+    const TAG = {
+      'Météo': 'background:#E1ECF7;color:#1F4F7A', 'Ressources': 'background:#F6E9DA;color:#7A4510',
+      'Sol et nature': 'background:#E3F1E4;color:#22612C', 'Eau': 'background:#DDF0F0;color:#145F60',
+      'Mobilité': 'background:#EDE6F7;color:#563A8A', 'Énergie': 'background:#FCE4DE;color:#9A2410',
+      'Santé': 'background:#FBE6EF;color:#8A2350', 'Planning': 'background:#ECECE8;color:#3D3D39'
+    };
+    const tagStyle = (t) => 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;' + TAG[t];
+    const R = {
+      architecte: { label: 'Architecte', prenom: 'Julie', nom: 'Julie Lambert, architecte', engagement: 'Engagement 2 · Ressources',
+        rappel: 'Vous finalisez aujourd\u2019hui la façade des lofts du bâtiment militaire. Promesse faite aux clients : 1 600 m² de briques du site réemployées sur ce bâtiment. Le scan de samedi compte environ 1 150 m² triés et stockés : il en manque encore.',
+        source: 'fiche engagement Ressources · décision AP INNO · scan drone du 11/09',
+        changements: [
+          ['Ressources', 'Vendredi', 'Le fournisseur propose une brique neuve « équivalente » pour la façade des lofts', 'Génie signale un risque : le réemploi promis aux acquéreurs ne serait plus tenu.'],
+          ['Sol et nature', 'Samedi · drone', 'Des palettes sont stockées à 3 m de l\u2019arbre n°47 du Grand Jardin', 'La zone de protection des racines (5 m) n\u2019est pas respectée.'],
+          ['Planning', 'Dimanche', 'Le comité technique est déplacé au jeudi 16 septembre', 'Vos plans de la Place Minérale y seront présentés.']
+        ],
+        taches: [
+          ['09:00', 'Revue de la façade des lofts', 'Avec le bureau d\u2019études · salle 2', 'ne validez pas la brique « équivalente » sans l\u2019accord de la cellule INNO.'],
+          ['11:00', 'Visite du chantier avec Marc', 'Lofts et Grand Jardin', ''],
+          ['14:00', 'Plans de la Place Minérale (v4)', 'Pour le comité de jeudi', ''],
+          ['16:30', 'Point hebdo de l\u2019équipe', 'Visio · 30 min', '']
+        ] },
+      gestionnaire: { label: 'Gestionnaire', prenom: 'Sophie', nom: 'Sophie Martin, gestionnaire de projet', engagement: 'Engagement 6 · Mobilité',
+        rappel: 'La brochure de vente promet 1 067 emplacements vélos. Depuis la directive européenne EmpCo, toute promesse durable doit être prouvée. Les plans d\u2019exécution de vendredi n\u2019en comptent plus que 1 055.',
+        source: 'plaquette de pré-commercialisation · plans EXE du 10/09',
+        changements: [
+          ['Mobilité', 'Vendredi', 'Le local vélos des maisons Villana passe de 92 à 80 places', 'Il manque 12 emplacements par rapport à l\u2019engagement vendu aux clients.'],
+          ['Ressources', 'Vendredi', 'Brique « équivalente » proposée pour la façade des lofts', 'Moins chère de [MONTANT], mais elle remet en cause le réemploi promis.'],
+          ['Météo', 'Dimanche', 'Génie a adapté le planning à cause de la pluie de mercredi', 'Pas d\u2019impact sur le délai global du lot gros œuvre.']
+        ],
+        taches: [
+          ['09:30', 'Arbitrage sur la brique', 'Avec la cellule INNO et les achats', 'en 2025, un cas similaire avait été refusé pour garder le récit « mémoire du site ».'],
+          ['11:00', 'Valider les factures d\u2019août', '14 factures en attente', ''],
+          ['14:00', 'Solution pour les 12 places vélos', 'Avec le bureau d\u2019études', 'le local du bloc co-living a 15 m² libres dans les plans actuels.'],
+          ['16:30', 'Point hebdo de l\u2019équipe', 'Visio · 30 min', '']
+        ] },
+      conducteur: { label: 'Conducteur', prenom: 'Antoine', nom: 'Antoine Renard, conducteur de travaux', engagement: 'Engagement 3 · Eau',
+        rappel: 'Le quartier est proche d\u2019un captage d\u2019eau potable. Aucun lavage de toupie ni stockage d\u2019hydrocarbures en dehors de l\u2019aire étanche. Samedi, le drone a repéré un lavage hors zone près de la rue Villana.',
+        source: 'fiche engagement Eau · plan d\u2019installation de chantier v3 · consigne SQEO',
+        changements: [
+          ['Météo', 'Dimanche', 'Coulage de la dalle Villana avancé à mardi 7 h', 'Créneau réservé à la centrale à béton, à confirmer avant 10 h.'],
+          ['Eau', 'Samedi · drone', 'Traces de lavage de toupie hors de l\u2019aire étanche', 'Risque pour le captage d\u2019eau potable voisin.'],
+          ['Ressources', 'Vendredi', 'Brique « équivalente » proposée pour les lofts', 'En attente d\u2019arbitrage : ne pas commander.']
+        ],
+        taches: [
+          ['08:00', 'Réunion de chantier hebdo', 'Base vie · tous les lots', ''],
+          ['10:00', 'Confirmer le coulage de mardi', 'Centrale à béton et équipe gros œuvre', 'le créneau de 7 h est déjà réservé, il suffit de le confirmer.'],
+          ['13:30', 'Rappel de la consigne eau', 'Aux 3 sous-traitants concernés', 'le drone a photographié la zone : photo jointe au rappel.'],
+          ['15:00', 'Commander les étais', 'Dalle Villana · 40 unités', '']
+        ] },
+      chef: { label: 'Chef de chantier', prenom: 'Marc', nom: 'Marc Dupuis, chef de chantier', engagement: 'Engagement 4 · Sol et nature',
+        rappel: 'Les 89 arbres conservés sont protégés : ni stockage ni passage d\u2019engins à moins de 5 m. Samedi, le drone a vu des palettes à 3 m de l\u2019arbre n°47, dans le Grand Jardin.',
+        source: 'fiche engagement Sol et nature · plan d\u2019installation de chantier v3',
+        changements: [
+          ['Météo', 'Dimanche', 'Coulage de la dalle Villana avancé à mardi 7 h', 'Les équipes du gros œuvre commencent plus tôt mardi.'],
+          ['Sol et nature', 'Samedi · drone', 'Palettes trop proches de l\u2019arbre n°47', 'À déplacer aujourd\u2019hui.'],
+          ['Eau', 'Samedi · drone', 'Lavage de toupie hors de l\u2019aire étanche', 'Rappeler la consigne aux chauffeurs.']
+        ],
+        taches: [
+          ['07:30', 'Accueil des équipes et consignes', 'Base vie', 'rappelez la zone des arbres et l\u2019aire de lavage.'],
+          ['09:00', 'Déplacer les palettes de l\u2019arbre n°47', 'Grand Jardin · chariot élévateur', ''],
+          ['11:00', 'Visite avec l\u2019architecte', 'Lofts et Grand Jardin', ''],
+          ['14:00', 'Préparer le coffrage de la dalle Villana', 'Pour le coulage de mardi 7 h', '']
+        ] }
+    };
+    const key = this.state.role; const cur = R[key]; const done = this.state.done;
+    const role = Object.assign({}, cur, { nb: cur.changements.length,
+      changements: cur.changements.map(c => ({ tag: c[0], quand: c[1], titre: c[2], impact: c[3], tagStyle: tagStyle(c[0]) })) });
+    const taches = cur.taches.map((t, i) => {
+      const id = key + i; const ok = !!done[id];
+      return { heure: t[0], titre: t[1], detail: t[2], astuce: t[3],
+        titreStyle: 'font-size:16px;font-weight:600;line-height:1.4;' + (ok ? 'text-decoration:line-through;color:#8A8A84' : ''),
+        check: ok ? '✓' : '',
+        checkStyle: 'flex:none;width:44px;height:44px;border-radius:10px;cursor:pointer;font-size:18px;font-weight:700;' + (ok ? 'background:#1A1A1A;color:#FFFFFF;border:1px solid #1A1A1A' : 'background:#FFFFFF;color:#1A1A1A;border:1.5px solid #CFCFC9'),
+        toggle: () => this.setState({ done: Object.assign({}, done, { [id]: !ok }) }) };
+    });
+    const roles = Object.keys(R).map(k => ({ label: R[k].label, pick: () => this.setState({ role: k }),
+      style: 'border:0;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;padding:10px 14px;border-radius:8px;min-height:44px;' + (k === key ? 'background:#1A1A1A;color:#FFFFFF' : 'background:transparent;color:#3D3D39') }));
+    return { role, roles, taches, total: taches.length, faites: taches.filter(t => t.check).length,
+      valide: this.state.valide, aValider: !this.state.valide, valider: () => this.setState({ valide: true }) };
+  }
+}
+mountPage(Component);
+</script>
+</body>
+</html>

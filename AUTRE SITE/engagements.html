@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Génie — Engagements et mémoire</title>
+<link rel="icon" href="assets/genie-avatar.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F5F5F3}
+a{color:#1A1A1A}a:hover{color:#000}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 1650px; display: flex; flex-wrap: wrap; background: #F5F5F3">
+  <nav style="flex: 1 1 240px; max-width: 280px; background: #1A1A1A; color: #FFFFFF; padding: 28px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 6px">
+      <img src="assets/genie-avatar.svg" alt="" style="width: 48px; height: 48px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Génie</span><span style="font-size: 12px; color: #B8B8B2">Thomas &amp; Piron Bâtiment</span></div>
+    </div>
+    <div style="padding: 12px 14px; border-radius: 10px; background: #2A2A28; font-size: 13px; line-height: 1.4; color: #B8B8B2">Projet<br><span style="font-size: 15px; font-weight: 600; color: #FFFFFF">Quartier du Génie · Jambes</span></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      
+      <a href="journee.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Ma journée</a>
+      <a href="drone.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Scan drone</a>
+      <a href="genie.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Demander à Génie</a>
+      <a href="engagements.html" style="padding: 12px 14px; border-radius: 8px; background: #D02A12; color: #FFFFFF; font-weight: 600; text-decoration: none">Engagements et mémoire</a>
+      <a href="#" style="padding: 12px 14px; border-radius: 8px; color: #B8B8B2; text-decoration: none">Documents</a>
+      <a href="#" style="padding: 12px 14px; border-radius: 8px; color: #B8B8B2; text-decoration: none">Équipe</a>
+    </div>
+    <a href="index.html" style="margin-top: auto; padding: 12px 14px; font-size: 14px; color: #B8B8B2; text-decoration: none">Se déconnecter</a>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600">Engagements et mémoire du projet</h1>
+      <span style="font-size: 15px; line-height: 1.5; color: #5E5E5A">Chaque promesse faite aux clients est suivie à chaque jalon, avec ses preuves. Chaque décision garde sa raison, même si les équipes changent.</span>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Les 6 engagements durables</h2>
+        <span style="font-size: 14px; color: #5E5E5A">Preuves collectées à ce jour</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+        <sc-for list="{{engagements}}" as="e" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; background: #FAFAF8; border: 1px solid #EDEDE9">
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="{{e.tagStyle}}">{{e.num}} · {{e.nom}}</span><span style="font-size: 14px; font-weight: 700">{{e.pct}} %</span></div>
+            <span style="font-size: 15px; font-weight: 600; line-height: 1.45">{{e.promesse}}</span>
+            <div style="height: 8px; border-radius: 999px; background: #E8E8E4; overflow: hidden"><div style="{{e.barre}}"></div></div>
+            <span style="font-size: 13px; line-height: 1.5; color: #4A4A46">Dernière preuve : {{e.preuve}}</span>
+            <span style="font-size: 13px; color: #5E5E5A">Garant : {{e.garant}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Les 16 jalons Thomas &amp; Piron</h2>
+        <span style="font-size: 14px; color: #5E5E5A">Nous sommes ici : J12 · Production chantier</span>
+      </div>
+      <div style="overflow-x: auto">
+        <div style="min-width: 960px; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{jalons}}" as="j" hint-placeholder-count="16">
+            <div style="{{j.style}}"><span style="font-size: 13px; font-weight: 700">{{j.code}}</span><span style="font-size: 11px; line-height: 1.3">{{j.nom}}</span></div>
+          </sc-for>
+        </div>
+      </div>
+      <span style="font-size: 14px; line-height: 1.5; color: #3D3D39">À chaque passage de jalon, Génie vérifie que les engagements sont bien repris dans les documents de l'étape suivante (cahier des charges, commandes, contrats, plans d'exécution).</span>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Décisions clés</h2>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <sc-for list="{{filtres}}" as="f" hint-placeholder-count="5">
+            <button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <sc-for list="{{decisions}}" as="d" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; padding: 16px 0; border-top: 1px solid #EDEDE9">
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600">{{d.date}}</span><span style="font-size: 13px; color: #5E5E5A">{{d.jalon}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="font-size: 16px; font-weight: 600">{{d.titre}}</span><span style="{{d.tagStyle}}">{{d.cat}}</span></div>
+            <span style="font-size: 15px; line-height: 1.55; color: #3D3D39"><strong>Pourquoi :</strong> {{d.pourquoi}}</span>
+            <span style="font-size: 13px; color: #5E5E5A">Décidé par {{d.qui}} · Génie le rappelle à : {{d.rappel}}</span>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</template>
+<script src="assets/mini-runtime.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'Tous' }; }
+  renderVals() {
+    const TAG = {
+      'Météo': 'background:#E1ECF7;color:#1F4F7A', 'Ressources': 'background:#F6E9DA;color:#7A4510',
+      'Sol et nature': 'background:#E3F1E4;color:#22612C', 'Eau': 'background:#DDF0F0;color:#145F60',
+      'Mobilité': 'background:#EDE6F7;color:#563A8A', 'Énergie': 'background:#FCE4DE;color:#9A2410',
+      'Santé': 'background:#FBE6EF;color:#8A2350', 'Planning': 'background:#ECECE8;color:#3D3D39'
+    };
+    const tagStyle = (t) => 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;' + TAG[t];
+    const E = [
+      ['1', 'Énergie', 'Zéro énergie fossile, label PEB A+', 30, 'note COED validée (J04)', 'cellule INNO'],
+      ['2', 'Ressources', '1 600 m² de briques du site réemployées', 72, 'scan drone : 1 150 m² triés (11/09)', 'cellule INNO'],
+      ['3', 'Eau', '650 m³ d\u2019eau de pluie récupérée en citernes', 40, 'scan drone : 2 citernes sur 5 posées', 'Études (ETD)'],
+      ['4', 'Sol et nature', '89 arbres conservés, 373 plantés', 55, 'scan drone : 88 arbres visibles sur 89', 'Production'],
+      ['5', 'Santé', 'Certification WELL Community (niveau Bronze visé)', 25, 'pré-évaluation WELL', 'cellule INNO'],
+      ['6', 'Mobilité', '1 067 emplacements vélos, 0,85 parking par logement', 60, 'plans EXE : 1 055 places, écart signalé', 'Développement (DVP)']
+    ];
+    const engagements = E.map(e => ({ num: e[0], nom: e[1], promesse: e[2], pct: e[3], preuve: e[4], garant: e[5], tagStyle: tagStyle(e[1]),
+      barre: 'height:100%;width:' + e[3] + '%;background:#1A1A1A' }));
+    const J = ['J01 Prospection', 'J02 Convention', 'J03 AP1', 'J04 AP INNO', 'J05 Comité commercial', 'J06 Comité stabilité', 'J07 AP2', 'J08 Comité technique', 'J09 Permis', 'J10 APexe', 'J11 Pré-com', 'J12 Production', 'J13 Mise en vente', 'J14 Réception prov.', 'J15 SAV', 'J16 Réception déf.'];
+    const jalons = J.map((x, i) => { const sp = x.indexOf(' '); const st = i < 11 ? 'background:#1A1A1A;color:#FFFFFF' : (i === 11 ? 'background:#D02A12;color:#FFFFFF' : 'background:#ECECE8;color:#3D3D39');
+      return { code: x.slice(0, sp), nom: x.slice(sp + 1), style: 'display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-radius:8px;min-height:72px;box-sizing:border-box;' + st }; });
+    const D = [
+      ['Juin 2026', 'J04 · AP INNO', 'Réemployer les briques de la caserne sur les lofts', 'Ressources', 'moins de carbone et une façade qui garde la mémoire militaire du site. L\u2019argument est repris dans la brochure de vente.', 'cellule INNO, validé par SDPR', 'architectes, achats, chefs de chantier des lofts'],
+      ['Mars 2026', 'J03 · AP1', 'Conserver 89 arbres existants du site', 'Sol et nature', 'arbres remarquables recensés ; ils structurent le Grand Jardin, sur l\u2019ancien parcours militaire.', 'Développement (DVP)', 'chefs de chantier, sous-traitants terrassement'],
+      ['Sept. 2026', 'J09 · Permis', 'Aire de lavage étanche obligatoire', 'Eau', 'le site est proche d\u2019un captage d\u2019eau potable : condition du permis.', 'Études (ETD) et SQEO', 'conducteurs, chauffeurs des toupies'],
+      ['Nov. 2026', 'J05 · Comité commercial', '0,85 parking par logement et 1 067 places vélos', 'Mobilité', 'quartier peu accessible aux voitures, conforme à l\u2019ambition mobilité vendue aux acquéreurs.', 'comité commercial', 'gestionnaires, bureau d\u2019études'],
+      ['Févr. 2026', 'J04 · AP INNO', 'Aucune énergie fossile dans le quartier', 'Énergie', 'aligné sur le plan de réduction CO2 de Thomas & Piron et l\u2019objectif PEB A+.', 'cellule INNO', 'techniques spéciales, achats']
+    ];
+    const cat = this.state.cat;
+    const decisions = D.filter(d => cat === 'Tous' || d[3] === cat).map(d => ({ date: d[0], jalon: d[1], titre: d[2], cat: d[3], pourquoi: d[4], qui: d[5], rappel: d[6], tagStyle: tagStyle(d[3]) }));
+    const filtres = ['Tous', 'Énergie', 'Ressources', 'Eau', 'Sol et nature', 'Mobilité'].map(k => ({ label: k, pick: () => this.setState({ cat: k }),
+      style: 'min-height:40px;padding:8px 14px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;' + (k === cat ? 'background:#1A1A1A;color:#FFFFFF;border:1px solid #1A1A1A' : 'background:#FFFFFF;color:#3D3D39;border:1px solid #CFCFC9') }));
+    return { engagements, jalons, decisions, filtres };
+  }
+}
+mountPage(Component);
+</script>
+</body>
+</html>

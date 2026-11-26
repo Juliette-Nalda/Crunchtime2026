@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Génie — Scan drone</title>
+<link rel="icon" href="assets/genie-avatar.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F5F5F3}
+a{color:#1A1A1A}a:hover{color:#000}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 1250px; display: flex; flex-wrap: wrap; background: #F5F5F3">
+  <nav style="flex: 1 1 240px; max-width: 280px; background: #1A1A1A; color: #FFFFFF; padding: 28px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 6px">
+      <img src="assets/genie-avatar.svg" alt="" style="width: 48px; height: 48px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Génie</span><span style="font-size: 12px; color: #B8B8B2">Thomas &amp; Piron Bâtiment</span></div>
+    </div>
+    <div style="padding: 12px 14px; border-radius: 10px; background: #2A2A28; font-size: 13px; line-height: 1.4; color: #B8B8B2">Projet<br><span style="font-size: 15px; font-weight: 600; color: #FFFFFF">Quartier du Génie · Jambes</span></div>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+      
+      <a href="journee.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Ma journée</a>
+      <a href="drone.html" style="padding: 12px 14px; border-radius: 8px; background: #D02A12; color: #FFFFFF; font-weight: 600; text-decoration: none">Scan drone</a>
+      <a href="genie.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Demander à Génie</a>
+      <a href="engagements.html" style="padding: 12px 14px; border-radius: 8px; color: #FFFFFF; text-decoration: none">Engagements et mémoire</a>
+      <a href="#" style="padding: 12px 14px; border-radius: 8px; color: #B8B8B2; text-decoration: none">Documents</a>
+      <a href="#" style="padding: 12px 14px; border-radius: 8px; color: #B8B8B2; text-decoration: none">Équipe</a>
+    </div>
+    <a href="index.html" style="margin-top: auto; padding: 12px 14px; font-size: 14px; color: #B8B8B2; text-decoration: none">Se déconnecter</a>
+  </nav>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #5E5E5A">Samedi 11 septembre 2027 · vol de 38 min · 1 240 photos · modèle 3D du chantier</span>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600">Scan drone du week-end</h1>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E4E4E0; font-size: 14px; color: #3D3D39">
+        <img src="assets/genie-avatar.svg" alt="" style="width: 32px; height: 32px">
+        <span>Analysé par Génie dimanche à 6 h · 3 alertes envoyées · 2 plannings adaptés</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <div style="padding: 18px 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E4E0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5E5E5A">Avancement global</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">34 %</span><span style="font-size: 13px; color: #22612C">+2 pts cette semaine</span></div>
+      <div style="padding: 18px 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E4E0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5E5E5A">Par rapport au planning</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">−1 jour</span><span style="font-size: 13px; color: #5E5E5A">rattrapable (météo anticipée)</span></div>
+      <div style="padding: 18px 20px; border-radius: 14px; background: #FFF1EC; border: 1px solid #F6CFC3; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #9A2410">Écarts détectés</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; color: #9A2410">3</span><span style="font-size: 13px; color: #9A2410">envoyés aux bonnes personnes</span></div>
+      <div style="padding: 18px 20px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E4E4E0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5E5E5A">Engagements vérifiés</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">5 / 6</span><span style="font-size: 13px; color: #5E5E5A">preuves datées ajoutées</span></div>
+    </div>
+
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+      <section style="flex: 3 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Plan du quartier</h2>
+          <span style="font-size: 13px; color: #5E5E5A">Cliquez sur une zone</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, 92px); gap: 8px; padding: 12px; border-radius: 12px; background: #EEF0EA">
+          <sc-for list="{{zones}}" as="z" hint-placeholder-count="7">
+            <button type="button" onClick="{{z.pick}}" style="{{z.style}}">
+              <span style="font-size: 14px; font-weight: 600; text-align: left">{{z.nom}}</span>
+              <span style="font-size: 12px; font-weight: 600">{{z.statut}} · {{z.av}} %</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #3D3D39">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #FCE4DE; border: 2px solid #E43017; display: block"></span>Écart détecté</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #E3F1E4; border: 2px solid #4C9A57; display: block"></span>Conforme</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #F7F7F4; border: 2px solid #CFCFC9; display: block"></span>Pas encore commencé</span>
+        </div>
+      </section>
+
+      <section style="flex: 2 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="{{z.badge}}">{{z.statut}}</span>
+          <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">{{z.nom}}</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Avancement mesuré : <strong>{{z.av}} %</strong></span><span style="color: #5E5E5A">prévu : {{z.prevu}} %</span></div>
+          <div style="height: 10px; border-radius: 999px; background: #ECECE8; overflow: hidden"><div style="{{z.barre}}"></div></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 13px; font-weight: 600; color: #5E5E5A; text-transform: uppercase; letter-spacing: 0.6px">Ce que le drone a vu</span>
+          <sc-for list="{{z.obs}}" as="o" hint-placeholder-count="2">
+            <span style="font-size: 15px; line-height: 1.5; padding-left: 14px; border-left: 3px solid #E4E4E0">{{o}}</span>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #FAFAF8; border: 1px solid #EDEDE9">
+          <span style="display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: #5E5E5A; text-transform: uppercase; letter-spacing: 0.6px"><img src="assets/genie-avatar.svg" alt="" style="width: 22px; height: 22px">Ce que Génie a fait</span>
+          <span style="font-size: 15px; line-height: 1.55; color: #2A2A28">{{z.action}}</span>
+        </div>
+      </section>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #E4E4E0; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Engagements durables vérifiés par ce scan</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{engagements}}" as="e" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: #FAFAF8; border: 1px solid #EDEDE9">
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><span style="{{e.tagStyle}}">{{e.nom}}</span><span style="{{e.etatStyle}}">{{e.etat}}</span></div>
+            <span style="font-size: 14px; line-height: 1.5; color: #2A2A28">{{e.preuve}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</template>
+<script src="assets/mini-runtime.js"></script>
+<script>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'jardin' }; }
+  renderVals() {
+    const TAG = {
+      'Météo': 'background:#E1ECF7;color:#1F4F7A', 'Ressources': 'background:#F6E9DA;color:#7A4510',
+      'Sol et nature': 'background:#E3F1E4;color:#22612C', 'Eau': 'background:#DDF0F0;color:#145F60',
+      'Mobilité': 'background:#EDE6F7;color:#563A8A', 'Énergie': 'background:#FCE4DE;color:#9A2410',
+      'Santé': 'background:#FBE6EF;color:#8A2350', 'Planning': 'background:#ECECE8;color:#3D3D39'
+    };
+    const tagStyle = (t) => 'font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;' + TAG[t];
+    const S = { 'Écart': ['#FCE4DE', '#E43017', '#9A2410'], 'Conforme': ['#E3F1E4', '#4C9A57', '#22612C'], 'Pas commencé': ['#F7F7F4', '#CFCFC9', '#3D3D39'] };
+    const Z = [
+      { id: 'lofts', nom: 'Lofts · bâtiment militaire', pos: '1 / 3', row: '1 / 3', statut: 'Écart', av: 41, prevu: 40,
+        obs: ['Démontage de la façade arrière terminé.', 'Briques récupérées triées sur 2 aires : environ 1 150 m² sur les 1 600 m² promis.'],
+        action: 'Alerte envoyée à l\u2019architecte et à la gestionnaire : une brique neuve « équivalente » est proposée alors qu\u2019il manque 450 m² de briques de réemploi. Arbitrage ajouté à l\u2019agenda de lundi.' },
+      { id: 'villana', nom: 'Maisons rue Villana', pos: '3 / 5', row: '1 / 2', statut: 'Écart', av: 28, prevu: 30,
+        obs: ['Coffrage de la dalle prêt à 90 %.', 'Traces de lavage de toupie hors de l\u2019aire étanche, au nord de la rue.'],
+        action: 'Coulage avancé à mardi 7 h à cause de la pluie de mercredi. Rappel de la consigne eau envoyé au conducteur, avec la photo du drone.' },
+      { id: 'signal', nom: 'Immeuble signal', pos: '5 / 7', row: '1 / 3', statut: 'Conforme', av: 52, prevu: 50,
+        obs: ['Voiles du 4e étage coulés.', 'Grue et accès pompiers dégagés.'],
+        action: 'Rien à signaler. Avancement mis à jour dans le planning général.' },
+      { id: 'coliving', nom: 'Co-living (rénovation)', pos: '3 / 5', row: '2 / 3', statut: 'Conforme', av: 35, prevu: 35,
+        obs: ['Toiture déposée, charpente d\u2019origine conservée.', 'Nids d\u2019hirondelles toujours en place et protégés.'],
+        action: 'Preuve datée ajoutée à l\u2019engagement Sol et nature (nids d\u2019hirondelles protégés).' },
+      { id: 'jardin', nom: 'Grand Jardin', pos: '1 / 4', row: '3 / 5', statut: 'Écart', av: 18, prevu: 18,
+        obs: ['88 arbres conservés visibles sur 89 : l\u2019arbre n°62 est masqué par un échafaudage.', 'Palettes stockées à 3 m de l\u2019arbre n°47 (zone protégée : 5 m).'],
+        action: 'Tâche « déplacer les palettes » ajoutée au planning du chef de chantier ce matin. Contrôle de l\u2019arbre n°62 demandé au prochain vol.' },
+      { id: 'place', nom: 'Place Minérale', pos: '4 / 7', row: '3 / 4', statut: 'Pas commencé', av: 0, prevu: 0,
+        obs: ['Zone utilisée comme base vie et stockage.'], action: 'Début prévu en 2030. Génie rappellera les engagements de la place 3 mois avant.' },
+      { id: 'plage', nom: 'Promenade « Plage »', pos: '4 / 7', row: '4 / 5', statut: 'Conforme', av: 6, prevu: 5,
+        obs: ['Zones d\u2019infiltration de l\u2019eau de pluie piquetées.'], action: 'Preuve ajoutée à l\u2019engagement Eau.' }
+    ];
+    const sel = this.state.sel;
+    const zones = Z.map(z => { const c = S[z.statut]; const on = z.id === sel;
+      return Object.assign({}, z, { pick: () => this.setState({ sel: z.id }),
+        style: 'grid-column:' + z.pos + ';grid-row:' + z.row + ';display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:6px;padding:12px;border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;background:' + c[0] + ';color:' + c[2] + ';border:2px solid ' + c[1] + ';' + (on ? 'box-shadow:0 0 0 3px #1A1A1A' : '') }); });
+    const cur = Z.find(z => z.id === sel); const c = S[cur.statut];
+    const z = Object.assign({}, cur, {
+      badge: 'align-self:flex-start;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:' + c[0] + ';color:' + c[2],
+      barre: 'height:100%;width:' + cur.av + '%;background:' + (cur.statut === 'Écart' ? '#E43017' : '#1A1A1A') });
+    const E = [
+      ['Énergie', 'Pas encore mesurable', 'Panneaux photovoltaïques prévus en phase 3 : Génie lancera la vérification à leur pose.'],
+      ['Ressources', 'À surveiller', '1 150 m² de briques du site triées sur 1 600 m² promis. Brique « équivalente » en arbitrage.'],
+      ['Eau', 'Écart', '2 citernes sur 5 posées. Lavage de toupie hors aire étanche repéré.'],
+      ['Sol et nature', 'À surveiller', '88 arbres conservés visibles sur 89. Nids d\u2019hirondelles protégés.'],
+      ['Santé', 'Conforme', 'Pas de stockage de solvants hors zone. Mesures WELL à faire à la livraison.'],
+      ['Mobilité', 'Conforme', 'Emprises des locaux vélos conformes au plan du scan précédent.']
+    ];
+    const ES = { 'Conforme': 'color:#22612C', 'À surveiller': 'color:#7A4510', 'Écart': 'color:#9A2410', 'Pas encore mesurable': 'color:#5E5E5A' };
+    const engagements = E.map(e => ({ nom: e[0], etat: e[1], preuve: e[2], tagStyle: tagStyle(e[0] === 'Sol et nature' ? 'Sol et nature' : e[0]), etatStyle: 'font-size:12px;font-weight:700;text-align:right;' + ES[e[1]] }));
+    return { zones, z, engagements };
+  }
+}
+mountPage(Component);
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Génie — Connexion</title>
+<link rel="icon" href="assets/genie-avatar.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1A1A1A;background:#F5F5F3}
+a{color:#1A1A1A}a:hover{color:#000}
+button{font-family:inherit}
+</style>
+</head>
+<body>
+<div style="min-height: 900px; display: flex; flex-wrap: wrap; background: #F5F5F3">
+  <div style="flex: 1 1 520px; background: #1A1A1A; color: #FFFFFF; padding: 56px 64px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 40px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 14px; height: 14px; background: #E43017; display: block"></span>
+      <span style="font-size: 14px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase">Thomas &amp; Piron Bâtiment</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 28px; max-width: 540px">
+      <img src="assets/genie-avatar.svg" alt="Génie, l'assistant du projet : un bélier" style="width: 200px; height: 200px">
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 50px; line-height: 1.05; font-weight: 600">Bonjour, je suis <span style="color: #FF6A4D">Génie</span>.</h1>
+      <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #D4D4CE">Je garde la mémoire du Quartier du Génie, je lis le scan drone de chaque week-end et j'adapte vos plannings. Vous n'avez plus à chercher l'information : elle vient à vous.</p>
+    </div>
+    <div style="display: flex; gap: 40px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">9 ha</span><span style="font-size: 14px; color: #B8B8B2">ancienne caserne, Jambes</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">445</span><span style="font-size: 14px; color: #B8B8B2">équivalents-logements</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">6</span><span style="font-size: 14px; color: #B8B8B2">engagements durables suivis</span></div>
+    </div>
+  </div>
+  <div style="flex: 1 1 520px; display: flex; align-items: center; justify-content: center; padding: 56px 32px; box-sizing: border-box">
+    <form style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600">Connexion</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5E5E5A">Un seul accès pour les quelque 1 000 collaborateurs du projet. Chacun voit ce qui le concerne.</p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="email" style="font-size: 14px; font-weight: 600">Adresse e-mail professionnelle</label>
+        <input id="email" type="email" value="julie.lambert@thomas-piron.eu" style="height: 48px; padding: 0 14px; border: 1px solid #CFCFC9; border-radius: 10px; font-size: 16px; font-family: inherit; background: #FFFFFF; color: #1A1A1A">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="mdp" style="font-size: 14px; font-weight: 600">Mot de passe</label>
+        <input id="mdp" type="password" value="motdepasse" style="height: 48px; padding: 0 14px; border: 1px solid #CFCFC9; border-radius: 10px; font-size: 16px; font-family: inherit; background: #FFFFFF; color: #1A1A1A">
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px; flex-wrap: wrap; gap: 8px">
+        <label style="display: flex; align-items: center; gap: 8px; color: #5E5E5A"><input type="checkbox" checked> Rester connecté</label>
+        <a href="#" style="font-weight: 500">Mot de passe oublié ?</a>
+      </div>
+      <a href="journee.html" style="height: 52px; border-radius: 10px; background: #D02A12; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Se connecter</a>
+      <div style="display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E4E4E0; font-size: 14px; line-height: 1.5; color: #3D3D39">
+        <img src="assets/genie-avatar.svg" alt="" style="width: 36px; height: 36px; flex: none">
+        <span>Nouveau scan drone disponible (samedi 11 septembre). 3 écarts détectés, 2 plannings adaptés.</span>
+      </div>
+    </form>
+  </div>
+</div>
+</body>
+</html>
