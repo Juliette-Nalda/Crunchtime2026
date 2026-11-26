@@ -17,11 +17,11 @@
   }
 
   function progressColor(p) {
-    if (p >= 75) return [95, 179, 125];
-    if (p >= 50) return [184, 208, 143];
+    if (p >= 75) return [76, 154, 87];
+    if (p >= 50) return [150, 200, 140];
     if (p >= 25) return [232, 176, 78];
-    if (p > 0) return [224, 122, 95];
-    return [120, 132, 124];
+    if (p > 0) return [240, 128, 100];
+    return [120, 120, 116];
   }
 
   function inPoly(x, y, poly) {
@@ -60,8 +60,8 @@
 
     // fond
     const g = ctx.createLinearGradient(0, 0, 0, ch);
-    g.addColorStop(0, '#17271F');
-    g.addColorStop(1, '#111C16');
+    g.addColorStop(0, '#1E1E1D');
+    g.addColorStop(1, '#121212');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, cw, ch);
 
@@ -126,10 +126,10 @@
       b.rects.forEach(([x0, y0, w, h]) => {
         // contour BIM
         const step = 4;
-        for (let x = x0; x <= x0 + w; x += step) { pt(x, y0, [157, 181, 154], 0.55, 1.3); pt(x, y0 + h, [157, 181, 154], 0.55, 1.3); }
-        for (let y = y0; y <= y0 + h; y += step) { pt(x0, y, [157, 181, 154], 0.55, 1.3); pt(x0 + w, y, [157, 181, 154], 0.55, 1.3); }
+        for (let x = x0; x <= x0 + w; x += step) { pt(x, y0, [180, 180, 175], 0.5, 1.3); pt(x, y0 + h, [180, 180, 175], 0.5, 1.3); }
+        for (let y = y0; y <= y0 + h; y += step) { pt(x0, y, [180, 180, 175], 0.5, 1.3); pt(x0 + w, y, [180, 180, 175], 0.5, 1.3); }
         // trame BIM intérieure, très légère
-        for (let x = x0 + 6; x < x0 + w; x += 9) for (let y = y0 + 6; y < y0 + h; y += 9) pt(x, y, [157, 181, 154], 0.16, 1.1);
+        for (let x = x0 + 6; x < x0 + w; x += 9) for (let y = y0 + 6; y < y0 + h; y += 9) pt(x, y, [180, 180, 175], 0.14, 1.1);
 
         const area = w * h;
         const frac = Math.max(0, Math.min(1, remaining / area));
@@ -178,15 +178,15 @@
         <canvas class="scan__cv scan__cv--t" aria-hidden="true"></canvas>
         <div class="scan__layer"></div>
         <div class="scan__divider" role="presentation"><span class="scan__knob">${Icons.icon('arrow')}</span></div>
-        <span class="scan__tag scan__tag--l">Hier · ${data.today.yesterdayShort} · ${data.today.scanTime}</span>
-        <span class="scan__tag scan__tag--r">Aujourd’hui · ${data.today.dateShort} · ${data.today.scanTime}</span>
+        <span class="scan__tag scan__tag--l">Scan du ${data.today.prevShort}</span>
+        <span class="scan__tag scan__tag--r">Scan du ${data.today.scanShort} · ${data.today.scanTime}</span>
         <div class="scan__north" aria-hidden="true">N</div>
         <div class="scan__tip" hidden></div>
       </div>
       <div class="scan-controls">
-        <span>Hier</span>
-        <input type="range" min="0" max="100" value="50" class="scan-range" aria-label="Comparer le scan d’hier et celui d’aujourd’hui">
-        <span>Aujourd’hui</span>
+        <span>Samedi ${data.today.prevShort.slice(0, 5)}</span>
+        <input type="range" min="0" max="100" value="50" class="scan-range" aria-label="Comparer le scan précédent et celui de ce week-end">
+        <span>Samedi ${data.today.scanShort.slice(0, 5)}</span>
       </div>`;
 
     const scan = root.querySelector('.scan');
@@ -202,18 +202,20 @@
     let html = '';
     data.buildings.forEach(b => {
       b.rects.forEach(([x, y, w, h], i) => {
-        html += `<button class="scan__hit" data-b="${b.id}" style="left:${pctX(x)};top:${pctY(y)};width:${pctX(w)};height:${pctY(h)}" ${i ? 'tabindex="-1"' : ''} aria-label="${b.name}, ${b.pct} %"></button>`;
+        html += `<button class="scan__hit scan__hit--${b.statut}" data-b="${b.id}" style="left:${pctX(x)};top:${pctY(y)};width:${pctX(w)};height:${pctY(h)}" ${i ? 'tabindex="-1"' : ''} aria-label="${b.name}, ${b.pct} %"></button>`;
       });
       const [x, y, w] = b.rects[0];
       html += `<span class="scan__label" data-b="${b.id}" style="left:${pctX(x + w / 2)};top:${pctY(y)}"><b>${b.id}</b>${b.pct}%</span>`;
     });
-    data.deviations.forEach(d => {
-      html += `<span class="scan__dev" style="left:${pctX(d.x)};top:${pctY(d.y)}" title="${d.label} — ${d.text}"><i>${d.id}</i></span>`;
+    (data.espaces || []).forEach(e => {
+      const [x, y, w, h] = e.rect;
+      html += `<button class="scan__hit scan__hit--espace scan__hit--${e.statut}" data-b="${e.id}" style="left:${pctX(x)};top:${pctY(y)};width:${pctX(w)};height:${pctY(h)}" aria-label="${e.name}, ${e.pct} %"></button>`;
+      html += `<span class="scan__zone" data-b="${e.id}" style="left:${pctX(e.label[0])};top:${pctY(e.label[1])}">${e.short}</span>`;
     });
-    html += `<span class="scan__zone" style="left:${pctX(405)};top:${pctY(330)}">Grand Jardin</span>
-             <span class="scan__zone" style="left:${pctX(660)};top:${pctY(352)}">Place Minérale</span>
-             <span class="scan__zone scan__zone--water" style="left:${pctX(420)};top:${pctY(42)}">La Meuse</span>
-             <span class="scan__zone" style="left:${pctX(560)};top:${pctY(124)}">Promenade « Plage »</span>`;
+    data.deviations.forEach(d => {
+      html += `<button class="scan__dev" data-b="${d.b}" style="left:${pctX(d.x)};top:${pctY(d.y)}" title="${d.label} — ${d.text}" aria-label="${d.label}"><i>${d.id}</i></button>`;
+    });
+    html += `<span class="scan__zone scan__zone--water" style="left:${pctX(420)};top:${pctY(42)}">La Meuse</span>`;
     layer.innerHTML = html;
 
     function setSplit(v) {
@@ -240,10 +242,11 @@
     layer.addEventListener('pointermove', e => {
       const hit = e.target.closest('.scan__hit');
       if (!hit) { tip.hidden = true; return; }
-      const b = data.buildings.find(x => x.id === hit.dataset.b);
+      const b = data.buildings.concat(data.espaces || []).find(x => x.id === hit.dataset.b);
       const rc = scan.getBoundingClientRect();
-      const d = b.pct - b.pctY;
-      tip.innerHTML = `<b>${b.name}</b><span>${b.pct} % aujourd’hui ${d > 0 ? `<em>+${d} pt</em>` : '<em class="flat">stable</em>'}</span>`;
+      const d = b.pctY != null ? b.pct - b.pctY : 0;
+      const st = { ecart: '<em class="bad">écart</em>', conforme: '<em>conforme</em>', attente: '<em class="flat">pas commencé</em>' }[b.statut];
+      tip.innerHTML = `<b>${b.name}</b><span>${b.pct} % · prévu ${b.prevu} % ${d > 0 ? `· +${d} pts` : ''}</span><span>${st}</span>`;
       tip.style.left = (e.clientX - rc.left) + 'px';
       tip.style.top = (e.clientY - rc.top) + 'px';
       tip.hidden = false;
@@ -251,7 +254,7 @@
     layer.addEventListener('pointerleave', () => { tip.hidden = true; });
 
     function select(id) {
-      layer.querySelectorAll('[data-b]').forEach(el => el.classList.toggle('is-sel', el.dataset.b === id));
+      layer.querySelectorAll('.scan__hit, .scan__label, .scan__zone').forEach(el => el.classList.toggle('is-sel', el.dataset.b === id));
     }
 
     function render() {

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>GÉNIE — l’assistant du quartier du Génie · prototype conceptuel</title>
+  <title>Génie — l’assistant du Quartier du Génie · prototype conceptuel (version commune)</title>
   <meta name="description" content="Maquette haute fidélité de Génie, l’assistant intelligent du futur quartier du Génie à Jambes (Namur). Prototype conceptuel, données fictives.">
-  <meta name="theme-color" content="#1F3A2B">
+  <meta name="theme-color" content="#1A1A1A">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -22,7 +22,7 @@
       <div class="brand">
         <div class="brand__av" id="brand-av"></div>
         <div>
-          <div class="brand__name">GÉNIE</div>
+          <div class="brand__name">Génie</div>
           <div class="brand__sub">Le gardien du quartier</div>
         </div>
       </div>
@@ -54,11 +54,13 @@
 
       <main id="views">
         <section class="view login-view" id="v-accueil" data-view="accueil"></section>
+        <section class="view" id="v-journee" data-view="journee" hidden></section>
         <section class="view" id="v-notifications" data-view="notifications" hidden></section>
         <section class="view" id="v-avancement" data-view="avancement" hidden></section>
         <section class="view" id="v-taches" data-view="taches" hidden></section>
         <section class="view" id="v-chat" data-view="chat" hidden></section>
         <section class="view" id="v-passeport" data-view="passeport" hidden></section>
+        <section class="view" id="v-prix" data-view="prix" hidden></section>
       </main>
     </div>
 
@@ -68,11 +70,13 @@
   <div class="modal" id="modal" hidden></div>
   <div class="mprev" id="mprev" hidden></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="fab" id="fab" hidden></div>
 
   <script src="assets/js/mascot.js"></script>
   <script src="assets/js/icons.js"></script>
   <script src="assets/js/photos.js"></script>
   <script src="assets/js/data.js"></script>
+  <script src="assets/js/data-prix.js"></script>
   <script src="assets/js/scan.js"></script>
   <script src="assets/js/app.js"></script>
 </body>

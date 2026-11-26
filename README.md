@@ -1,45 +1,59 @@
-# GÉNIE — l'assistant du quartier du Génie
+# Génie — l'assistant du Quartier du Génie (version commune)
 
-Maquette web haute fidélité (desktop + aperçu mobile) de **Génie**, l'assistant intelligent du futur quartier du Génie à Jambes (Namur).
+Maquette web haute fidélité (desktop + aperçu mobile) de **Génie**, l'assistant intelligent du futur Quartier du Génie à Jambes (Namur).
 Prototype conceptuel réalisé pour le challenge « Un passeport durable ? » (HELHa × Thomas & Piron).
 
 > ⚠️ **Prototype conceptuel : toutes les données sont fictives.** Aucun logo officiel n'est utilisé.
 
+Cette version réunit les deux maquettes de l'équipe :
+
+- **Juliette** : vue aérienne du scan drone avec comparateur, tâches priorisées, chat sourcé, passeport durable, notifications push, 10 profils (internes et partenaires), aperçu mobile ;
+- **Nathan** : identité rouge et noir, scan du week-end et briefing du lundi (« Ma journée »), constats du drone par zone, engagements et mémoire du projet (16 jalons, journal des décisions), planche d'identité de Génie.
+
+La version d'origine de Nathan est conservée telle quelle dans le dossier `AUTRE SITE/`.
+
+## Veille des prix des matériaux
+
+La page **Prix des matériaux** suit chaque mois le prix des matériaux qui conditionnent un engagement : briques de réemploi, châssis bois-alu, arbres, citernes, isolant biosourcé, béton bas carbone, PAC, photovoltaïque. Pour chacun, elle compare l’option durable à l’alternative moins chère et non conforme. Elle chiffre l’impact sur le budget et signale le risque de rompre l’engagement. Génie propose ensuite une parade : prix ferme, achat groupé, ou provision « engagements durables » financée par les baisses de prix.
+
+## Scénario de démonstration
+
+Nous sommes le **lundi 13 septembre 2027**. Le drone a scanné le chantier le samedi 11/09, et Génie a analysé le scan le dimanche :
+
+- l'avancement global est de 34 % (+2 pts) ;
+- il y a **3 écarts** : des palettes près de l'arbre n°47, un lavage de toupie hors de l'aire étanche, et des briques de réemploi en quantité insuffisante pour les lofts ;
+- comme il va pleuvoir mercredi, le coulage de la dalle Villana est avancé à mardi 7 h.
+
 ## Ouvrir la maquette
 
-Aucune installation : ouvrez simplement `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari).
-Les polices (Fraunces, DM Sans) sont chargées depuis Google Fonts. Hors ligne, des polices système prennent le relais.
-
-Raccourcis utiles (paramètres d'URL) :
+Ouvrez `index.html` dans un navigateur récent. Aucune installation n'est nécessaire.
 
 | URL | Effet |
 |---|---|
 | `index.html` | écran de connexion et choix du profil |
-| `index.html?role=chef#/avancement` | entre directement avec un profil (voir les clés ci-dessous) |
-| `index.html?role=acquereur&embed=1#/chat` | vue « téléphone » utilisée par l'aperçu mobile |
+| `index.html?role=chef#/journee` | entre directement avec un profil |
+| `index.html?role=chef&embed=1#/journee` | vue « téléphone » (utilisée par l'aperçu mobile) |
 
-Clés de profil : `chef`, `conducteur`, `be`, `acheteur`, `sqeo`, `marketing`, `direction`, `soustraitant`, `architecte`, `acquereur`, `coliving`, `investisseur_part`, `investisseur_inst`, `tertiaire`, `syndic`.
+Clés de profil : `chef`, `conducteur`, `gestionnaire`, `be`, `acheteur`, `sqeo`, `marketing`, `direction`, `soustraitant`, `architecte`. Les profils clients ont été retirés. Le passeport durable et l’exemple de notification push acquéreur restent visibles, car ils montrent ce que le client reçoit.
 
-## Écrans
+Onglets : `#/journee`, `#/notifications`, `#/avancement`, `#/taches`, `#/passeport`, `#/prix` (profils internes et partenaires uniquement).
 
-1. **Connexion & choix du profil** : Génie accueille l'utilisateur et propose 15 rôles (interne, externes, clients).
-2. **Notification du jour** : la chaîne qui va du scan drone de 7h00 à la notification, deux notifications push (chef de chantier, acquéreur), le pop-in d'ouverture et les 15 variantes du message.
-3. **Avancement** : le nuage de points du scan drone avec un comparateur hier/aujourd'hui, l'avancement par bâtiment et par lot, la chaîne Études → SAV, la météo et l'heure du dernier scan.
-4. **Tâches du jour** : une liste priorisée avec photo drone, responsable, échéance, pictogramme d'engagement et les boutons Valider / Signaler.
-5. **Chat avec Génie** : une conversation sourcée, des suggestions selon le profil, l'envoi de photo et la dictée vocale (simulée).
-6. **Passeport durable** : une fiche par logement ou par bâtiment, avec les 6 engagements suivis de la promesse à la preuve (Promis / En cours / Prouvé) et leurs documents justificatifs.
-
-Le bouton **Aperçu mobile**, en haut à droite, affiche l'application dans un cadre de téléphone.
+- **Passeport & engagements** regroupe deux sous-vues : le passeport par logement, et les engagements et la mémoire du projet (16 jalons, journal des décisions). L’ancienne adresse `#/memoire` ouvre directement la seconde.
+- **L’identité de Génie** (pourquoi un bélier, expressions, couleurs, personnalité) s’ouvre depuis le chat : bouton « Qui est Génie ? » ou clic sur l’avatar. L’ancienne adresse `#/identite` y mène aussi.
+- **Le chat avec Génie n’est plus un onglet.** On l’ouvre avec la bulle Génie, en bas à droite, présente partout sauf sur l’écran de connexion. Tous les boutons « Demander à Génie » l’ouvrent aussi. Le bouton « Ouvrir en grand » mène à la page plein écran `#/chat`. En mobile, le chat s’ouvre en plein écran.
+- **À la première ouverture du chat dans la session**, une fenêtre rappelle que Génie ne répond qu’à partir de la base du projet. Il cite ses sources, n’invente rien et ne donne ni avis financier ni avis juridique.
 
 ## Structure
 
 ```
 index.html            page unique (coquille + vues)
-assets/css/style.css  identité visuelle et responsive
-assets/js/data.js     base de données fictive du projet
-assets/js/mascot.js   mascotte vectorielle (4 expressions)
+assets/css/style.css  identité visuelle (rouge #E43017 / noir #1A1A1A) et responsive
+assets/js/data.js     base de données fictive commune
+assets/js/data-prix.js veille des prix des matériaux (données fictives)
+assets/js/mascot.js   mascotte vectorielle (4 expressions, fond rond rouge en option)
 assets/js/icons.js    pictogrammes des 6 engagements + icônes UI
 assets/js/photos.js   « photos drone » illustratives (SVG)
 assets/js/scan.js     vue aérienne en nuage de points + comparateur
 assets/js/app.js      navigation et logique des écrans
+AUTRE SITE/           version d'origine de Nathan (référence)
 ```

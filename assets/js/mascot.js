@@ -8,15 +8,15 @@
     fur: '#EFE6D6',
     furShade: '#E2D3BC',
     beard: '#E7DBC5',
-    horn: '#C4A882',
-    hornRidge: '#9C805C',
-    hornDark: '#8A7051',
+    horn: '#3A3633',
+    hornRidge: '#141312',
+    hornDark: '#121110',
     ear: '#E8B9A0',
-    helmet: '#1F3A2B',
-    helmetLight: '#2E5641',
-    sage: '#9DB59A',
-    brick: '#A8452F',
-    brickDark: '#86341F',
+    helmet: '#C8260F',
+    helmetLight: '#F0442A',
+    sage: '#FF8A70',
+    brick: '#2A2A28',
+    brickDark: '#111110',
     ink: '#1E241F',
     iris: '#D4A84B',
     white: '#FBF7EF',
@@ -32,7 +32,7 @@
       <path d="${d}" fill="none" stroke="${C.hornDark}" stroke-width="19" stroke-linecap="round"/>
       <path d="${d}" fill="none" stroke="${C.horn}" stroke-width="15" stroke-linecap="round"/>
       <path d="${d}" fill="none" stroke="${C.hornRidge}" stroke-width="15" stroke-linecap="butt" stroke-dasharray="1.6 6.5" opacity=".55"/>
-      <path d="M76 70 C 60 50, 32 54, 27 78" fill="none" stroke="#DCC6A4" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+      <path d="M76 70 C 60 50, 32 54, 27 78" fill="none" stroke="#8C857E" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
   }
 
   function eyes(expr) {
@@ -93,7 +93,7 @@
     if (expr === 'alerte') {
       return `
         <g class="m-badge" transform="translate(4,-12)">
-          <circle cx="164" cy="50" r="15" fill="${C.brick}" stroke="${C.white}" stroke-width="3.5"/>
+          <circle cx="164" cy="50" r="15" fill="#E43017" stroke="${C.white}" stroke-width="3.5"/>
           <rect x="161.8" y="40" width="4.4" height="12" rx="2.2" fill="#fff"/>
           <circle cx="164" cy="57.5" r="2.5" fill="#fff"/>
         </g>`;
@@ -132,6 +132,7 @@
       <stop offset="1" stop-color="${C.helmet}"/>
     </linearGradient>
   </defs>
+  ${opts.bg ? `<radialGradient id="${id}-bg" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#FF7A5C"/><stop offset=".55" stop-color="#E43017"/><stop offset="1" stop-color="#9E1F0B"/></radialGradient><circle cx="100" cy="110" r="96" fill="url(#${id}-bg)"/>` : ''}
   ${full ? `<path d="M44 232 C 48 200 70 186 100 186 C 130 186 152 200 156 232 Z" fill="${C.furShade}"/>
             <path d="M70 232 C 74 210 86 200 100 200 C 114 200 126 210 130 232 Z" fill="${C.fur}"/>` : ''}
   <!-- cornes -->
@@ -158,8 +159,8 @@
   <path d="M72 70 C 74 56 84 47 95 45" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4" stroke-linecap="round"/>
   <rect x="56" y="80" width="88" height="10" rx="5" fill="${C.helmetLight}"/>
   <rect x="56" y="86" width="88" height="4" rx="2" fill="${C.helmet}" opacity=".6"/>
-  <path d="M118 60 C 118 52 125 48 131 48 C 131 56 126 62 118 62 Z" fill="${C.sage}"/>
-  <path d="M119 61 L127 52" stroke="${C.helmet}" stroke-width="1.2"/>
+  <circle cx="124" cy="58" r="6.5" fill="#fff" opacity=".92"/><text x="124" y="61.6" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="9.5" font-weight="700" fill="#C8260F">G</text>
+  
   <!-- écharpe -->
   <path d="M66 168 C 80 184 120 184 134 168 L 139 181 C 121 198 79 198 61 181 Z" fill="${C.brick}"/>
   <path d="M70 176 C 84 188 116 188 130 176" fill="none" stroke="${C.brickDark}" stroke-width="2" opacity=".55"/>
