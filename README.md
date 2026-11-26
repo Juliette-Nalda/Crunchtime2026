@@ -16,6 +16,12 @@ La version d'origine de Nathan est conservée telle quelle dans le dossier `AUTR
 
 La page **Prix des matériaux** suit chaque mois le prix des matériaux qui conditionnent un engagement : briques de réemploi, châssis bois-alu, arbres, citernes, isolant biosourcé, béton bas carbone, PAC, photovoltaïque. Pour chacun, elle compare l’option durable à l’alternative moins chère et non conforme. Elle chiffre l’impact sur le budget et signale le risque de rompre l’engagement. Génie propose ensuite une parade : prix ferme, achat groupé, ou provision « engagements durables » financée par les baisses de prix.
 
+## Plan d’architecte et stocks des matériaux
+
+- **Scan drone & avancement** comporte deux sous-onglets : le scan drone, et un **plan d’architecte**. Ce plan masse est cliquable (bâtiments conservés ou neufs, espaces publics, arbres, cotes, échelle, cartouche). On peut y superposer l’avancement du scan. Chaque bâtiment a une fiche (niveaux, surface, programme, façades, toiture) et la liste de ses plans.
+- **Le planning par bâtiment et par lot** est présenté en **diagramme de Gantt** dans la vue Scan. Chaque bâtiment se déplie en 6 lots, avec la période prévue, la part réalisée et la ligne « aujourd’hui ». Les lots en retard de plus de 5 points apparaissent en rouge. Au survol, on voit les dates, le réalisé et l’attendu.
+- **Prix & stocks des matériaux** comporte deux sous-onglets : la veille des prix, et les **stocks**. Pour chaque matériau, on y trouve le stock, le besoin restant, la couverture, le lieu, la prochaine livraison et un statut. La vue présente aussi les aires de stockage et les points d’attention de Génie, par exemple l’aire 3, trop près de l’arbre n°47.
+
 ## Scénario de démonstration
 
 Nous sommes le **lundi 13 septembre 2027**. Le drone a scanné le chantier le samedi 11/09, et Génie a analysé le scan le dimanche :
@@ -50,6 +56,7 @@ index.html            page unique (coquille + vues)
 assets/css/style.css  identité visuelle (rouge #E43017 / noir #1A1A1A) et responsive
 assets/js/data.js     base de données fictive commune
 assets/js/data-prix.js veille des prix des matériaux (données fictives)
+assets/js/data-plan.js plan d’architecte et stocks des matériaux (données fictives)
 assets/js/mascot.js   mascotte vectorielle (4 expressions, fond rond rouge en option)
 assets/js/icons.js    pictogrammes des 6 engagements + icônes UI
 assets/js/photos.js   « photos drone » illustratives (SVG)

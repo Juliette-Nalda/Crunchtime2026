@@ -105,7 +105,7 @@
   D.tasks.push({ id: 't22', prio: 'haute', status: 'a-faire', eng: 'ressources', photo: 'facade', b: 'A',
     title: 'Créer une provision « engagements durables » financée par les baisses de prix',
     detail: 'Les PAC et les panneaux photovoltaïques coûtent ≈ 142 000 € de moins que prévu. Génie propose de réserver cette économie pour couvrir les hausses qui menacent les engagements : briques de réemploi, arbres, citernes, isolant.',
-    resp: 'Sophie Martin · gestionnaire de projet', due: 'Comité de jeudi 16/09',
+    resp: 'Sophie Martin · gestionnaire de chantier', due: 'Comité de jeudi 16/09',
     roles: ['gestionnaire', 'direction', 'acheteur'] });
 
   // La réponse « prix des matériaux » est placée avant « prix » (prix de vente)

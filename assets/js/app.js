@@ -20,7 +20,7 @@
     taches: { t: 'Tâches du jour', short: 'Tâches', ico: 'tasks' },
     chat: { t: 'Demander à Génie', short: 'Génie', ico: 'chat', hidden: true },
     passeport: { t: 'Passeport & engagements', short: 'Passeport', ico: 'passport' },
-    prix: { t: 'Prix des matériaux', short: 'Prix', ico: 'chart', pro: true }
+    prix: { t: 'Prix & stocks des matériaux', short: 'Prix', ico: 'chart', pro: true }
 
   };
   const TABS = ['journee', 'taches', 'avancement', 'passeport'];
@@ -34,6 +34,9 @@
     filter: 'tous',
     decFilter: 'tous',
     ppTab: 'logement',
+    scanTab: 'scan',
+    prixTab: 'prix',
+    planOpt: { overlay: false, cotes: true, arbres: true },
     tasks: {},
     plan: {},
     planValide: false,
@@ -429,13 +432,14 @@
   // 4. Scan drone & avancement
   // ------------------------------------------------------------------
   function renderDash() {
+    if (S.scanTab === 'plan') { renderPlan(); return; }
     const r = role();
     const b = zone(S.building) || D.buildings[0];
     const client = isClient();
     const w = D.today.weather;
-    const lotLabel = l => client ? l.simple : l.ab;
 
     $('#v-avancement').innerHTML = `
+      ${segBar('scantab', SCAN_TABS, S.scanTab)}
       ${client ? `
       <div class="client-hero">
         <div class="genie-line__av">${M('content', { bg: true })}</div>
@@ -476,19 +480,12 @@
 
       <div class="dash-low">
         <div class="card">
-          <div class="card__h"><h2>Avancement par bâtiment et par lot</h2><span class="sub">cliquez sur une ligne pour la voir sur le scan</span></div>
-          <div class="card__b matrix-wrap">
-            <table class="matrix">
-              <thead><tr><th>Bâtiment</th>${D.lots.map(l => `<th title="${l.l}">${lotLabel(l)}</th>`).join('')}<th>Réel</th><th>Prévu</th></tr></thead>
-              <tbody>${D.buildings.map(x => `
-                <tr data-b="${x.id}" class="${x.id === b.id ? 'is-sel' : ''}">
-                  <td><div class="bname"><i style="background:rgb(${Scan.progressColor(x.pct).join(',')})">${x.id}</i>${x.short}${x.statut === 'ecart' ? ' <span class="dot-bad" title="Écart">●</span>' : ''}</div></td>
-                  ${D.lots.map(l => { const v = x.today[l.k]; return `<td><div class="cell ${v ? '' : 'cell--zero'}"><span>${v ? v + ' %' : '—'}</span><div class="bar"><i class="t" style="width:${v}%"></i></div></div></td>`; }).join('')}
-                  <td class="tot">${x.pct} %<div class="only-m bar"><i class="t" style="width:${x.pct}%"></i></div></td><td class="muted">${x.prevu} %</td>
-                </tr>`).join('')}
-              </tbody>
-            </table>
+          <div class="card__h"><h2>Planning par bâtiment et par lot</h2><span class="sub">diagramme de Gantt · planning EXE · cliquez sur un bâtiment pour voir ses lots</span>
+            <div class="right legend gantt-legend">
+              <span><i class="lg-plan"></i>Période prévue</span><span><i class="lg-done"></i>Réalisé</span><span><i class="lg-late"></i>Réalisé, en retard</span><span><i class="lg-today"></i>Aujourd’hui (13/09/2027)</span>
+            </div>
           </div>
+          <div class="card__b" id="gantt"></div>
         </div>
         <div class="card">
           <div class="card__h"><h2>Engagements vérifiés par le scan</h2><span class="sub">${D.today.scanDay}</span></div>
@@ -508,16 +505,225 @@
     S.scan = Scan.create($('#scan-root'), D, { selected: b.id, onSelect: selectBuilding });
     renderBuilding();
     renderChain();
-    $$('.matrix tbody tr').forEach(tr => tr.onclick = () => selectBuilding(tr.dataset.b));
+    renderGantt();
     $$('[data-go]', $('#v-avancement')).forEach(x => x.onclick = () => go(x.dataset.go));
+    bindSegBar($('#v-avancement'), 'scantab', 'scanTab', renderDash);
+  }
+
+  // ------------------------------------------------------------------
+  // 4 bis. Plan d'architecte (plan masse cliquable)
+  // ------------------------------------------------------------------
+  function planSVG(sel, o) {
+    const PL = D.plan;
+    const roads = [[0, 268, 1000, 10], [218, 160, 12, 430], [440, 384, 12, 200], [654, 384, 12, 200], [0, 386, 1000, 10]];
+    const pts = p => p.map(q => q.join(',')).join(' ');
+    const m = v => Math.round(v * PL.scale);
+    const cote = (x1, y1, x2, y2, label, vertical) => {
+      const tx = vertical ? x1 - 10 : (x1 + x2) / 2, ty = vertical ? (y1 + y2) / 2 : y1 - 6;
+      return `<g class="pl-cote"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
+        <line x1="${x1 - (vertical ? 5 : 0)}" y1="${y1 - (vertical ? 0 : 5)}" x2="${x1 + (vertical ? 5 : 0)}" y2="${y1 + (vertical ? 0 : 5)}"/>
+        <line x1="${x2 - (vertical ? 5 : 0)}" y1="${y2 - (vertical ? 0 : 5)}" x2="${x2 + (vertical ? 5 : 0)}" y2="${y2 + (vertical ? 0 : 5)}"/>
+        <text x="${tx}" y="${ty}" text-anchor="middle" ${vertical ? `transform="rotate(-90 ${tx} ${ty})"` : ''}>${label}</text></g>`;
+    };
+    return `<svg class="plan" viewBox="0 0 1000 620" role="img" aria-label="Plan masse du Quartier du Génie">
+      <defs>
+        <pattern id="pl-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#ECECE8" stroke-width=".6"/></pattern>
+        <pattern id="pl-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F4E4DC"/><line x1="0" y1="0" x2="0" y2="7" stroke="#B0250F" stroke-width="1.3"/></pattern>
+        <pattern id="pl-water" width="26" height="10" patternUnits="userSpaceOnUse"><path d="M0 6 q6.5 -5 13 0 t13 0" fill="none" stroke="#9DC0D3" stroke-width="1"/></pattern>
+        <pattern id="pl-sand" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#C9B48A"/><circle cx="6.5" cy="6.5" r=".9" fill="#C9B48A"/></pattern>
+        <pattern id="pl-pave" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#F1EFEA"/><path d="M12 0H0V12" fill="none" stroke="#D5D1C8" stroke-width=".8"/></pattern>
+      </defs>
+      <rect width="1000" height="620" fill="#FCFCFA"/><rect width="1000" height="620" fill="url(#pl-grid)"/>
+      <polygon points="${pts(D.zones.meuse)}" fill="#E3EEF3"/><polygon points="${pts(D.zones.meuse)}" fill="url(#pl-water)"/>
+      <polygon points="${pts(D.zones.plage)}" fill="#F6F0E2"/><polygon points="${pts(D.zones.plage)}" fill="url(#pl-sand)"/>
+      ${roads.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ECEBE6"/>`).join('')}
+      <g class="pl-rail"><line x1="0" y1="586" x2="1000" y2="586"/><line x1="0" y1="594" x2="1000" y2="594"/></g>
+      ${D.espaces.map(e => { const [x, y, w, h] = e.rect; return e.id === 'L' ? '' : `<rect class="pl-esp pl-esp--${e.id} ${sel === e.id ? 'is-sel' : ''}" data-b="${e.id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`; }).join('')}
+      <rect class="pl-esp pl-esp--L ${sel === 'L' ? 'is-sel' : ''}" data-b="L" x="300" y="88" width="420" height="42" rx="6"/>
+      ${o.arbres ? PL.trees.map(([x, y]) => `<circle class="pl-tree" cx="${x}" cy="${y}" r="8"/>`).join('') + PL.planted.map(([x, y]) => `<circle class="pl-tree pl-tree--new" cx="${x}" cy="${y}" r="6.5"/>`).join('') : ''}
+      ${D.buildings.map(b => `<g class="pl-bat ${sel === b.id ? 'is-sel' : ''}" data-b="${b.id}">
+        ${b.rects.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${b.plan.origine === 'conserve' ? 'url(#pl-hatch)' : '#E7E7E2'}"/>`).join('')}
+        ${o.overlay ? b.rects.map(([x, y, w, h]) => { const hz = w >= h, f = b.pct / 100; return `<rect class="pl-prog" x="${x}" y="${hz ? y : y + h * (1 - f)}" width="${hz ? w * f : w}" height="${hz ? h : h * f}"/>`; }).join('') : ''}
+      </g>`).join('')}
+      ${D.buildings.map(b => { const [x, y, w, h] = b.rects[0]; const cx = x + w / 2, cy = y + h / 2; return `<g class="pl-lbl" data-b="${b.id}"><circle cx="${cx}" cy="${cy - 7}" r="11"/><text class="pl-lbl__id" x="${cx}" y="${cy - 3}">${b.id}</text><text class="pl-lbl__lv" x="${cx}" y="${cy + 16}">${b.levels.replace(' à ', '–')}${o.overlay ? ' · ' + b.pct + ' %' : ''}</text></g>`; }).join('')}
+      <text class="pl-name pl-name--water" x="420" y="44">La Meuse</text>
+      <text class="pl-name" x="560" y="114">PROMENADE « PLAGE »</text>
+      <text class="pl-name" x="405" y="334">GRAND JARDIN</text>
+      <text class="pl-name" x="660" y="356">PLACE MINÉRALE</text>
+      <text class="pl-name pl-name--rail" x="500" y="612">voie ferrée</text>
+      ${o.cotes ? cote(240, 178, 560, 178, '≈ ' + m(320) + ' m') + cote(44, 370, 44, 520, '≈ ' + m(150) + ' m', true) + cote(462, 528, 642, 528, '≈ ' + m(180) + ' m') : ''}
+    </svg>`;
+  }
+
+  function renderPlan() {
+    if (S.scan) { S.scan.destroy(); S.scan = null; }
+    const o = S.planOpt;
+    const b = zone(S.building) || D.buildings[0];
+    const sh = b.plan;
+    const total = D.buildings.reduce((a, x) => a + x.plan.sbhs, 0);
+    const plans = sh ? sh.plans : [{ code: 'PP-00-010', titre: 'Plan paysager des espaces publics', ind: 'D', date: '28/06/2027' }];
+    $('#v-avancement').innerHTML = `
+      ${segBar('scantab', SCAN_TABS, S.scanTab)}
+      <div class="dash-main">
+        <div class="card plan-card">
+          <div class="card__h"><h2>Plan masse du quartier</h2><span class="sub">cliquez sur un bâtiment ou un espace public</span>
+            <div class="right plan-opts">
+              <label><input type="checkbox" data-opt="overlay" ${o.overlay ? 'checked' : ''}> Avancement du scan</label>
+              <label><input type="checkbox" data-opt="cotes" ${o.cotes ? 'checked' : ''}> Cotes</label>
+              <label><input type="checkbox" data-opt="arbres" ${o.arbres ? 'checked' : ''}> Arbres</label>
+            </div>
+          </div>
+          <div class="card__b">
+            <div class="plan-wrap">
+              <div class="plan-scroll">${planSVG(b.id, o)}</div>
+              <span class="plan-hint only-m">${I('arrow')} Faites glisser pour explorer le plan</span>
+              <div class="plan-north" aria-hidden="true"><span>N</span></div>
+              <div class="plan-scale" aria-hidden="true"><i></i><span>50 m</span></div>
+            </div>
+            <div class="plan-legend">
+              <span><i class="lg-hatch"></i>Bâtiment militaire conservé</span>
+              <span><i class="lg-new"></i>Bâtiment neuf</span>
+              <span><i class="lg-tree"></i>Arbre conservé (89)</span>
+              <span><i class="lg-tree lg-tree--new"></i>Plantation prévue (373)</span>
+              ${o.overlay ? '<span><i class="lg-prog"></i>Réalisé selon le scan du 11/09</span>' : ''}
+            </div>
+            <div class="plan-cartouche">
+              <div><b>Quartier du Génie — plan masse</b><span>Jambes (Namur) · 1/1000 · ≈ 9 ha · ≈ ${(total / 1000).toFixed(0)} 000 m² de surfaces brutes (bâtiments)</span></div>
+              <div><span>${D.plan.ref}</span><span>${D.plan.auteur} · Thomas &amp; Piron</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card bdetail plan-sheet">
+          ${sh ? `
+          <div class="bdetail__h">
+            <span class="eyebrow">Fiche du bâtiment · plan d’architecte</span>
+            <h2>${b.name}</h2>
+            <span class="sub">${b.type}</span>
+            <div class="plan-facts">
+              <div><b>${b.levels}</b><span>niveaux</span></div>
+              <div><b>${sh.sbhs.toLocaleString('fr-BE')} m²</b><span>surface brute</span></div>
+              <div><b>${sh.origine === 'conserve' ? 'Conservé' : 'Neuf'}</b><span>${sh.origine === 'conserve' ? 'bâtiment militaire' : 'construction'}</span></div>
+            </div>
+          </div>
+          <div class="obs">
+            <span class="eyebrow">Programme</span><p>${sh.logements}</p>
+            <span class="eyebrow">Façades</span><p>${sh.facade}</p>
+            <span class="eyebrow">Toiture</span><p>${sh.toiture}</p>
+            <div class="obs__action">${M('neutre', { bg: true })}<div><b>Note de l’architecte</b><span>${sh.note}</span></div></div>
+          </div>` : `
+          <div class="bdetail__h">
+            <span class="eyebrow">Espace public · plan paysager</span>
+            <h2>${b.name}</h2>
+            <span class="sub">${b.type}</span>
+          </div>
+          <div class="obs"><p>${b.obs.join(' ')}</p></div>`}
+          <div class="plan-docs">
+            <span class="eyebrow">Plans du dossier</span>
+            ${plans.map(p => `<button type="button" class="plan-doc" data-plan='${JSON.stringify({ t: p.code + ' — ' + p.titre + ' (indice ' + p.ind + ')', d: p.date, k: 'doc' }).replace(/'/g, '&#39;')}'>${I('doc')}<span><b>${p.code}</b> ${p.titre}<small>Indice ${p.ind} · ${p.date}</small></span>${I('eye')}</button>`).join('')}
+          </div>
+          <div class="bdetail__foot"><button type="button" class="btn btn--ghost btn--sm" id="plan-to-scan">${I('drone')} Comparer avec le scan drone</button></div>
+        </div>
+      </div>`;
+    bindSegBar($('#v-avancement'), 'scantab', 'scanTab', renderDash);
+    $$('.plan [data-b]').forEach(el => el.addEventListener('click', () => { S.building = el.dataset.b; renderPlan(); }));
+    $$('[data-opt]').forEach(c => c.onchange = () => { S.planOpt[c.dataset.opt] = c.checked; renderPlan(); });
+    $$('.plan-doc').forEach(x => x.onclick = () => openDoc(JSON.parse(x.dataset.plan)));
+    $('#plan-to-scan').onclick = () => { S.scanTab = 'scan'; renderDash(); window.scrollTo(0, 0); };
+    // sur téléphone, le plan défile : on le centre sur la zone sélectionnée
+    const sc = $('.plan-scroll');
+    if (sc.scrollWidth > sc.clientWidth) {
+      const r = (b.rects || [b.rect])[0];
+      const cx = (r[0] + r[2] / 2) / 1000 * sc.scrollWidth;
+      sc.scrollLeft = Math.max(0, cx - sc.clientWidth / 2);
+    }
   }
 
   function selectBuilding(id) {
     S.building = id;
     if (S.scan) S.scan.select(id);
-    $$('.matrix tbody tr').forEach(tr => tr.classList.toggle('is-sel', tr.dataset.b === id));
+    if (D.buildings.some(x => x.id === id)) S.ganttOpen = id;
     renderBuilding();
     renderChain();
+    renderGantt();
+  }
+
+  // ------------------------------------------------------------------
+  // Diagramme de Gantt : planning par bâtiment, dépliable par lot
+  // ------------------------------------------------------------------
+  function expected(x) {
+    return Math.round(Math.max(0, Math.min(1, (D.planning.today - x.start) / (x.end - x.start))) * 100);
+  }
+  function renderGantt() {
+    const root = $('#gantt');
+    if (!root) return;
+    const PL = D.planning;
+    const pos = m => (m / PL.months * 100).toFixed(3) + '%';
+    const open = S.ganttOpen || (D.buildings.some(x => x.id === S.building) ? S.building : null);
+    const years = Array.from({ length: PL.months / 12 }, (_, i) => PL.first + i);
+    const LATE = 5; // points de retard tolérés avant alerte
+    const bar = (span, done, exp, cls, data) => {
+      const late = exp - done > LATE;
+      return `<span class="g-bar ${cls} ${late ? 'is-late' : ''}" style="left:${pos(span.start)};width:${pos(span.end - span.start)}" ${data}>
+        <i style="width:${done}%"></i></span>${late ? `<span class="g-flag" style="left:${pos(span.end)}">${I('alert')}retard</span>` : ''}`;
+    };
+    root.innerHTML = `
+      <div class="gantt" style="--t:${(PL.today / PL.months).toFixed(4)}">
+        <div class="g-row g-head">
+          <div class="g-label"><span>Bâtiment · lot</span><span>Réalisé</span></div>
+          <div class="g-track">${years.map((y, i) => `<span class="g-year" style="left:${pos(i * 12)}">${y}</span>`).join('')}</div>
+        </div>
+        ${D.buildings.map(x => {
+          const isOpen = open === x.id;
+          const expB = Math.round(D.lots.reduce((a, l) => a + expected(x.sched[l.k]) * l.w, 0));
+          return `
+          <div class="g-row g-bat ${x.id === S.building ? 'is-sel' : ''}">
+            <button type="button" class="g-label" data-gb="${x.id}" aria-expanded="${isOpen}">
+              <span class="g-name">${I('arrow')}<i style="background:rgb(${Scan.progressColor(x.pct).join(',')})">${x.id}</i><span class="g-txt" title="${x.name}">${x.short}</span>${x.statut === 'ecart' ? '<span class="dot-bad" title="Écart détecté par le scan">●</span>' : ''}</span>
+              <b>${x.pct} %</b>
+            </button>
+            <div class="g-track">${bar(x.span, x.pct, expB, 'g-bar--bat', `data-tip="${x.id}|*"`)}</div>
+          </div>
+          ${isOpen ? D.lots.map(l => {
+            const sc = x.sched[l.k], v = x.today[l.k];
+            return `<div class="g-row g-lot">
+              <div class="g-label"><span class="g-txt" title="${l.l}">${l.l.split(' (')[0]}</span><b>${v} %</b></div>
+              <div class="g-track">${bar(sc, v, expected(sc), '', `data-tip="${x.id}|${l.k}"`)}</div>
+            </div>`;
+          }).join('') : ''}`;
+        }).join('')}
+        <div class="g-today" aria-hidden="true"><span>13/09</span></div>
+        <div class="g-tip" hidden></div>
+      </div>`;
+    $$('[data-gb]', root).forEach(btn => btn.onclick = () => {
+      const id = btn.dataset.gb;
+      if (S.building === id) S.ganttOpen = open === id ? 'none' : id;
+      else S.ganttOpen = id;
+      if (S.building !== id) { S.building = id; if (S.scan) S.scan.select(id); renderBuilding(); renderChain(); }
+      renderGantt();
+    });
+    // infobulle : dates prévues, réalisé, attendu à ce jour
+    const tip = $('.g-tip', root), gantt = $('.gantt', root);
+    const show = e => {
+      const el = e.target.closest('[data-tip]');
+      if (!el) { tip.hidden = true; return; }
+      const [bid, lk] = el.dataset.tip.split('|');
+      const x = D.buildings.find(q => q.id === bid);
+      const sc = lk === '*' ? x.span : x.sched[lk];
+      const done = lk === '*' ? x.pct : x.today[lk];
+      const exp = lk === '*' ? Math.round(D.lots.reduce((a, l) => a + expected(x.sched[l.k]) * l.w, 0)) : expected(sc);
+      const lot = lk === '*' ? 'Ensemble du bâtiment' : D.lots.find(l => l.k === lk).l;
+      tip.innerHTML = `<b>${x.name.split(' — ')[0]} · ${lot}</b>
+        <span>${PL.label(sc.start)} → ${PL.label(sc.end)}</span>
+        <span>Réalisé <em>${done} %</em></span><span>Attendu au 13/09 <em>${exp} %</em></span>
+        <span class="${exp - done > LATE ? 'late' : done > exp ? 'ahead' : ''}">${exp - done > LATE ? `En retard de ${exp - done} pts` : done > exp ? `En avance de ${done - exp} pts` : 'Dans les temps'}</span>`;
+      const rc = gantt.getBoundingClientRect();
+      tip.style.left = Math.min(e.clientX - rc.left + 14, rc.width - 220) + 'px';
+      tip.style.top = (e.clientY - rc.top + 14) + 'px';
+      tip.hidden = false;
+    };
+    gantt.addEventListener('pointermove', show);
+    gantt.addEventListener('pointerdown', show);
+    gantt.addEventListener('pointerleave', () => { tip.hidden = true; });
   }
 
   function renderBuilding() {
@@ -900,6 +1106,15 @@
   }
   const docIco = k => ({ doc: 'doc', cert: 'cert', photo: 'photo' }[k] || 'doc');
 
+  function segBar(attr, tabs, cur) {
+    return `<div class="seg" role="tablist">${tabs.map(([k, ic, l, sh]) => `<button type="button" role="tab" class="seg__b ${cur === k ? 'is-on' : ''}" data-${attr}="${k}" aria-selected="${cur === k}">${I(ic)}<span class="l-long">${l}</span><span class="l-short">${sh || l}</span></button>`).join('')}</div>`;
+  }
+  const SCAN_TABS = [['scan', 'drone', 'Scan drone', 'Scan drone'], ['plan', 'layers', 'Plan d’architecte', 'Plan d’archi.']];
+  const PRIX_TABS = [['prix', 'chart', 'Prix des matériaux', 'Prix'], ['stocks', 'tasks', 'Stocks des matériaux', 'Stocks']];
+  function bindSegBar(root, attr, key, render) {
+    $$(`[data-${attr}]`, root).forEach(b => b.onclick = () => { S[key] = b.dataset[attr]; render(); window.scrollTo(0, 0); });
+  }
+
   function ppSeg() {
     const tabs = [['logement', 'passport', isClient() ? 'Mon logement' : 'Passeport par logement', 'Par logement'], ['memoire', 'layers', 'Engagements & mémoire du projet', 'Engagements & mémoire']];
     return `<div class="seg" role="tablist">${tabs.map(([k, ic, l, sh]) => `<button type="button" role="tab" class="seg__b ${S.ppTab === k ? 'is-on' : ''}" data-pp="${k}" aria-selected="${S.ppTab === k}">${I(ic)}<span class="l-long">${l}</span><span class="l-short">${sh}</span></button>`).join('')}</div>`;
@@ -1027,12 +1242,14 @@
   }
 
   function renderPrix() {
+    if (S.prixTab === 'stocks') { renderStocks(); return; }
     const P = D.prices;
     const m = P.materials.find(x => x.k === S.mat) || P.materials[0];
     S.mat = m.k;
     const alertes = P.materials.filter(x => x.var12 >= P.threshold).length;
     const exposes = new Set(P.materials.filter(x => x.risk !== 'faible').map(x => x.eng)).size;
     $('#v-prix').innerHTML = `
+      ${segBar('prixtab', PRIX_TABS, S.prixTab)}
       <div class="genie-line">
         <div class="genie-line__av">${M('concentre', { bg: true })}</div>
         <div class="genie-line__txt">Je surveille chaque mois le prix des matériaux qui conditionnent nos engagements. Quand l’option durable devient beaucoup plus chère que prévu, la tentation de choisir une alternative moins chère grandit : <b>je vous alerte avant que l’engagement ne soit rompu</b>, et je propose comment le financer.</div>
@@ -1101,6 +1318,79 @@
     $$('[data-go]', $('#v-prix')).forEach(b => b.onclick = () => go(b.dataset.go));
     if ($('#prix-task')) $('#prix-task').onclick = () => toast(`Tâche créée pour l’acheteuse : sécuriser le prix « ${m.nom} ». Démo.`, 'content');
     $('#prix-ask').onclick = () => { go('chat'); setTimeout(() => ask(D.answers.prixMat.q), 150); };
+    bindSegBar($('#v-prix'), 'prixtab', 'prixTab', renderPrix);
+  }
+
+  // ------------------------------------------------------------------
+  // 7 ter. Stocks des matériaux
+  // ------------------------------------------------------------------
+  const STOCK_ST = { critique: ['Critique', 'bad', 'alert'], attention: ['À surveiller', 'wip', 'eye'], ok: ['OK', 'ok', 'check'] };
+  function renderStocks() {
+    const St = D.stocks;
+    const crit = St.items.filter(i => i.statut === 'critique').length;
+    const watch = St.items.filter(i => i.statut === 'attention').length;
+    const bad = St.aires.filter(a => !a.ok);
+    const bri = St.items.find(i => i.k === 'briques');
+    $('#v-prix').innerHTML = `
+      ${segBar('prixtab', PRIX_TABS, S.prixTab)}
+      <div class="genie-line">
+        <div class="genie-line__av">${M(crit ? 'alerte' : 'neutre', { bg: true })}</div>
+        <div class="genie-line__txt">Je croise les stocks du chantier, le planning et les engagements. Un stock trop faible pousse à remplacer un matériau durable dans l’urgence : <b>je vous préviens avant la rupture</b>, et je vérifie que les stocks sont rangés au bon endroit.</div>
+      </div>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="kpi__ico kpi__ico--brick">${I('alert')}</div><div><div class="kpi__v">${crit}</div><div class="kpi__l">Stock critique pour un engagement</div></div></div>
+        <div class="card kpi">${ring(bri.couv)}<div><div class="kpi__v">${bri.stock.toLocaleString('fr-BE')} m²</div><div class="kpi__l">Briques de réemploi en stock (${bri.couv} % du besoin restant)</div></div></div>
+        <div class="card kpi"><div class="kpi__ico kpi__ico--amber">${I('eye')}</div><div><div class="kpi__v">${watch}</div><div class="kpi__l">Matériaux à surveiller</div></div></div>
+        <div class="card kpi"><div class="kpi__ico">${I('pin')}</div><div><div class="kpi__v">${St.aires.length}<small style="color:var(--ink-3)">aires</small></div><div class="kpi__l">dont ${bad.length} à déplacer aujourd’hui</div></div></div>
+      </div>
+
+      ${bad.map(a => `<div class="stock-alert">${I('alert')}<p><b>${a.nom}</b> · ${a.alerte}</p><button class="btn btn--primary btn--sm" data-go="taches">Voir la tâche</button></div>`).join('')}
+
+      <div class="card">
+        <div class="card__h"><h2>Stocks des matériaux</h2><span class="sub">au ${St.updated} · besoin restant d’après le planning EXE</span></div>
+        <div class="card__b matrix-wrap">
+          <table class="matrix stock-table">
+            <thead><tr><th>Matériau</th><th>Engagement</th><th>En stock</th><th>Besoin restant</th><th>Couverture</th><th>Lieu</th><th>Prochaine livraison</th><th>Statut</th></tr></thead>
+            <tbody>${St.items.map(i => { const st = STOCK_ST[i.statut]; return `
+              <tr>
+                <td><b>${i.nom}</b><div class="only-m prix-m">${i.stock == null ? 'livré à la demande' : i.stock.toLocaleString('fr-BE') + ' / ' + i.besoin.toLocaleString('fr-BE') + ' ' + i.unit}</div></td>
+                <td>${engChip(i.eng)}</td>
+                <td>${i.stock == null ? '<span class="muted">à la demande</span>' : `<b>${i.stock.toLocaleString('fr-BE')}</b> <span class="muted">${i.unit}</span>`}</td>
+                <td>${i.besoin.toLocaleString('fr-BE')} <span class="muted">${i.unit}</span></td>
+                <td>${i.couv == null ? '<span class="muted">—</span>' : `<div class="couv"><div class="bar"><i class="t" style="width:${i.couv}%;background:${i.statut === 'critique' ? 'var(--brick-2)' : i.statut === 'attention' ? '#D6A445' : 'var(--ok)'}"></i></div><span>${i.couv} %</span></div>`}</td>
+                <td class="muted">${i.lieu}</td>
+                <td>${i.livraison}</td>
+                <td><span class="risk risk--${st[1]}">${I(st[2])}${st[0]}</span></td>
+              </tr>`; }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stock-cols">
+        <div class="card card__b stock-notes">
+          <div class="sec-h"><h2>Points d’attention de Génie</h2><span>${crit + watch} matériaux</span></div>
+          ${St.items.filter(i => i.statut !== 'ok').map(i => { const st = STOCK_ST[i.statut]; return `
+            <div class="chg">
+              <div class="chg__top"><span class="risk risk--${st[1]}">${I(st[2])}${st[0]}</span>${engChip(i.eng)}</div>
+              <b>${i.nom}</b><span>${i.note}</span>
+            </div>`; }).join('')}
+        </div>
+        <div class="card card__b">
+          <div class="sec-h"><h2>Aires de stockage</h2><span>vues par le scan du 11/09</span></div>
+          <div class="aires">${St.aires.map(a => `
+            <div class="aire ${a.ok ? '' : 'aire--bad'}">
+              <div class="lot__row"><b>${a.nom}</b><span>${a.occ} %</span></div>
+              <div class="bar"><i class="t" style="width:${a.occ}%;background:${a.ok ? 'var(--forest)' : 'var(--brick-2)'}"></i></div>
+              <span class="muted">${a.contenu}</span>
+              ${a.ok ? '' : `<span class="aire__warn">${I('alert')} ${a.alerte}</span>`}
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    bindSegBar($('#v-prix'), 'prixtab', 'prixTab', renderPrix);
+    $$('[data-go]', $('#v-prix')).forEach(b => b.onclick = () => go(b.dataset.go));
   }
 
   // ------------------------------------------------------------------
